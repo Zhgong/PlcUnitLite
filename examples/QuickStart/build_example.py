@@ -24,7 +24,7 @@ def build_header(active_tab):
         {"type": "rectangle", "x": 12, "y": 8, "width": 1000, "height": 42,
          "fill_color": "#F8FAFC", "frame_color": "#64748B"},
         {"type": "label", "x": 24, "y": 13, "width": 230, "height": 32,
-         "text": "PlcUnitLite v2.1 QuickStart", "font_size": 10},
+         "text": "PlcUnitLite v2.2 QuickStart", "font_size": 10},
     ]
     tabs = [
         (1, 268, 150, "1. Unit Tests", "[1] Unit Tests", "Visu_UnitTests"),
@@ -83,10 +83,10 @@ def main():
         }), "create_project")
         print("  created:", cr.get("path", PROJ_PATH), flush=True)
 
-        print("=== [2/6] Add PlcUnitLite 2.1.0.0 library ===", flush=True)
+        print("=== [2/6] Add PlcUnitLite 2.2.0.0 library ===", flush=True)
         al = check_ok(c.call("add_library", {
             "name": "PlcUnitLite",
-            "version": "2.1.0.0",
+            "version": "2.2.0.0",
             "company": "Zhgong",
             "scope": "application",
         }), "add_library(PlcUnitLite)")

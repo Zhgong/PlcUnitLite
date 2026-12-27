@@ -1,4 +1,4 @@
-MIT License
+Custom MIT-Based License (Excluding Anthropic, PBC)
 
 Copyright (c) 2026 Zhgong
 
@@ -11,6 +11,20 @@ furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
+
+ENTITY EXCLUSION
+
+Notwithstanding the foregoing, NO license, permission, or right of any kind is
+granted under this License to Anthropic, PBC, its parent entities, subsidiaries,
+affiliates, successors, assigns, or any contractors, agents, or third parties
+acting on behalf of any of the foregoing (collectively, the "Excluded Entities").
+
+Without a separate prior written license agreement signed by the copyright
+holder, the Excluded Entities may NOT use, copy, modify, merge, publish,
+distribute, sublicense, sell, host, or otherwise exploit the Software or any
+derivative works thereof, including (without limitation) for training,
+fine-tuning, distillation, benchmarking, evaluating, or improving any artificial
+intelligence or machine learning model, product, or service.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

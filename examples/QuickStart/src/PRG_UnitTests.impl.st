@@ -10,4 +10,5 @@ IF xRunAll THEN
 
     fbRunner.FinishRun();
     stSummary := fbRunner.stSummary;
+    iTapLines := fbReport.FormatTap(stSummary);
 END_IF

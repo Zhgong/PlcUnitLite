@@ -11,6 +11,7 @@ All symbols live under the default namespace **`PlcUnit`**.
 | Constant | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `MAX_SUITES` | `INT` | `16` | Maximum suite/scenario slots stored in `ST_UnitTestSummary` arrays. |
+| `MAX_REPORT_LINES` | `INT` | `32` | Maximum formatted text lines stored in `FB_TestReportFormatter.arLines`. |
 
 ### `E_AsyncTestState` (Enum, `qualified_only`)
 
@@ -111,3 +112,23 @@ Output: `stSummary : ST_UnitTestSummary`.
 | `MarkRunning` | `MarkRunning(iSlot : INT; sName : STRING(32))` | Updates `sStatusText` and highlights slot `iSlot` while executing. |
 | `RecordSlot` | `RecordSlot(iSlot : INT; sName : STRING(32); iTotal, iPassed, iFailed : INT; sFirstFail : STRING(100))` | Writes a completed scenario's metrics into slot `iSlot`. |
 | `FinishRun` | `FinishRun()` | Finalizes banner color, status text, `xDone`, `xAllPassed`, and increments `iRunCount`. |
+
+---
+
+## 4. Test Report Export (`04_Export`)
+
+### `FB_TestReportFormatter`
+
+Zero-dependency in-PLC formatter (`Standard` only, no `SysFile`).
+
+Outputs: `arLines : ARRAY[1..PlcUnitConfig.MAX_REPORT_LINES] OF STRING(255)`, `iLineCount : INT`, `sFormat : STRING(16)`.
+
+| Method | Signature | Description |
+| :--- | :--- | :--- |
+| `Clear` | `Clear()` | Resets `iLineCount := 0`, `sFormat := 'NONE'`, and clears `arLines`. |
+| `FormatTap` | `FormatTap(VAR_IN_OUT stSummary : ST_UnitTestSummary) : INT` | Formats summary into **TAP v13** text lines and returns line count. |
+| `FormatCsv` | `FormatCsv(VAR_IN_OUT stSummary : ST_UnitTestSummary) : INT` | Formats summary into **CSV** text lines (`index,suite,total,passed,failed,status`) and returns line count. |
+
+### Host/CI Exporter (`scripts/export_report.py`)
+
+Reads one or more `ST_UnitTestSummary` instances from a live PLC over MCP (or from `--from-json`) and writes standard **JUnit XML** (`.junit.xml`), **JSON** (`.json`), **Markdown** (`.md`), **TAP v13** (`.tap`), and **CSV** (`.csv`). Supports `--fail-on-error` for CI gates.

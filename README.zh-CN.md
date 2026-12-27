@@ -2,16 +2,16 @@
 
 [English](README.md) | [中文文档](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.1.0)
+[![License: Custom (Anthropic Excluded)](https://img.shields.io/badge/License-Custom%20(Anthropic%20Excluded)-orange.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-2.2.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.2.0)
 [![CODESYS](https://img.shields.io/badge/CODESYS-V3.5%20SP20%2B%20%7C%20SP22-0052CC.svg)](https://www.codesys.com/)
 
 面向 CODESYS V3.5 的**零第三方依赖**原生 IEC 61131-3 ST 单元测试与多周期异步 E2E 测试库，内置参数化 **WebVisu 可视化面板（`Visu_PlcUnitPanel`, `1000×608 px`）**。
 
 - **命名空间**：`PlcUnit`
 - **外部依赖**：仅依赖系统库 `Standard`（无需 `CmpLog`、`SysFile` 或任何第三方运行器）
-- **体积**：8 个 POU（编译后约 43 KB）
-- **协议**：[MIT](LICENSE)
+- **体积**：9 个 POU（编译后约 49 KB）
+- **协议**：[自定义协议（MIT-based，排除 Anthropic）](LICENSE)
 
 ---
 
@@ -31,9 +31,9 @@
 | **内置 WebVisu 仪表盘** | **支持**（`PlcUnit.Visu_PlcUnitPanel` `1000×608 px`） | 无（依赖 IDE 日志 / XML） |
 | **多周期异步 E2E** | **原生支持**（`FB_AsyncTestStep` + `FB_AsyncTestRunner`） | 需基于 `TEST_FINISHED()` 自行编排 |
 | **编写风格** | 组合式（`FB_TestAssert` + `FB_TestRunner`） | 面向对象继承（`EXTENDS FB_TestSuite`） |
-| **xUnit / JUnit XML 导出** | 不内置（可通过 ADS/OPC-UA/MCP 读取 `ST_UnitTestSummary`） | **内置**（`SysFile`） |
+| **xUnit / JUnit XML 导出** | **支持**（PLC 内零依赖 TAP/CSV `FB_TestReportFormatter` + 宿主机 CLI `scripts/export_report.py` 导出 JUnit XML/JSON/MD） | **内置**（`SysFile`） |
 | **断言类型覆盖** | 精简核心集（`BOOL`/`INT`/`DINT`/`LREAL`/`STRING`） | 极广（数组、`ANY`、内存块等） |
-| **库体积** | 编译后约 43 KB（8 个 POU） | 较大的多模块框架 |
+| **库体积** | 编译后约 49 KB（9 个 POU） | 较大的多模块框架 |
 
 完整对比与选型建议见 [docs/vs-cfunit-counit.md](docs/vs-cfunit-counit.md)。
 
@@ -54,11 +54,11 @@
 
 ### 方式二：从 GitHub Release 手动下载
 
-前往 [**GitHub Releases `v2.1.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.1.0) 下载：
+前往 [**GitHub Releases `v2.2.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.2.0) 下载：
 
-- `PlcUnitLite-v2.1.0.compiled-library` — 通过 `Tools -> Library Repository -> Install...` 安装
-- `PlcUnitLite-v2.1.0.library` — 可编辑源码库
-- `PlcUnitLite_Example-v2.1.0.project` — 可直接运行的 QuickStart 示例工程（纯 WebVisu，无 TargetVisu）
+- `PlcUnitLite-v2.2.0.compiled-library` — 通过 `Tools -> Library Repository -> Install...` 安装
+- `PlcUnitLite-v2.2.0.library` — 可编辑源码库
+- `PlcUnitLite_Example-v2.2.0.project` — 可直接运行的 QuickStart 示例工程（纯 WebVisu，无 TargetVisu）
 
 ### 方式三：从源码构建
 
@@ -121,6 +121,23 @@ END_CASE
 | `xRunReq` | `VAR_IN_OUT` | `PRG_UnitTests.xRunAll` |
 | `sTitle` | `VAR_INPUT` | `'QuickStart - Sync Unit Tests (2 Suites)'` |
 
+### 4. 导出测试结果（TAP v13 / CSV / JUnit XML / JSON / Markdown）
+
+PLC 内零依赖格式化（仅依赖 `Standard`，无 `SysFile`）：
+
+```iecst
+iLines := fbReport.FormatTap(stSummary);   (* 或 fbReport.FormatCsv(stSummary) *)
+(* 文本行存储在 fbReport.arLines[1..iLines] *)
+```
+
+宿主机 / CI CLI 导出脚本（从在线 PLC 读取并导出 JUnit XML、JSON、Markdown、TAP、CSV）：
+
+```powershell
+python scripts\export_report.py --pipe codesys_mcp_pipe `
+  --var-prefix PRG_UnitTests.stSummary,PRG_AsyncE2ETests.stSummary `
+  --output-dir reports --fail-on-error
+```
+
 ---
 
 ## 文档导航
@@ -132,6 +149,8 @@ END_CASE
 - [QuickStart 示例工程](examples/QuickStart/)
 - [更新日志](CHANGELOG.md)
 
-## 开源协议
+## 许可协议
 
-[MIT](LICENSE) © 2026 Zhgong
+[自定义 MIT-based 协议（排除 Anthropic, PBC）](LICENSE) © 2026 Zhgong。
+
+本仓库采用基于 MIT 修改的自定义源码可用协议，明确排除 **Anthropic, PBC**（及其关联公司、子公司、继承实体和代表其行事的承包商），未经书面单独授权不得使用、分发或用于 AI/ML 模型训练、微调与评估。GitHub 页面会将其显示为 `Custom / Other`（非标准 OSI `MIT`）。历史版本 `v2.1.0` 仍适用其发布时的原协议。

@@ -136,6 +136,7 @@ def main():
             ("POUs/03_Runner/FB_TestRunner",       "FunctionBlock", read_text("03_runner", "FB_TestRunner.decl.st"), read_text("03_runner", "FB_TestRunner.impl.st")),
             ("POUs/03_Runner/FB_AsyncTestStep",    "FunctionBlock", read_text("03_runner", "FB_AsyncTestStep.decl.st"), read_text("03_runner", "FB_AsyncTestStep.impl.st")),
             ("POUs/03_Runner/FB_AsyncTestRunner",  "FunctionBlock", read_text("03_runner", "FB_AsyncTestRunner.decl.st"), read_text("03_runner", "FB_AsyncTestRunner.impl.st")),
+            ("POUs/04_Export/FB_TestReportFormatter", "FunctionBlock", read_text("04_export", "FB_TestReportFormatter.decl.st"), read_text("04_export", "FB_TestReportFormatter.impl.st")),
         ]
         for name, ptype, decl, impl in pous:
             check_ok(c.call("write_pou", {
@@ -167,7 +168,10 @@ def main():
             ("FB_AsyncTestRunner", "BeginRun",        None,                 "03_runner", "FB_AsyncTestRunner.methods"),
             ("FB_AsyncTestRunner", "MarkRunning",     None,                 "03_runner", "FB_AsyncTestRunner.methods"),
             ("FB_AsyncTestRunner", "RecordSlot",      None,                 "03_runner", "FB_AsyncTestRunner.methods"),
-            ("FB_AsyncTestRunner", "FinishRun",       None,                 "03_runner", "FB_AsyncTestRunner.methods"),
+            ("FB_AsyncTestRunner",     "FinishRun",       None,                 "03_runner", "FB_AsyncTestRunner.methods"),
+            ("FB_TestReportFormatter", "Clear",           None,                 "04_export", "FB_TestReportFormatter.methods"),
+            ("FB_TestReportFormatter", "FormatTap",       "INT",                "04_export", "FB_TestReportFormatter.methods"),
+            ("FB_TestReportFormatter", "FormatCsv",       "INT",                "04_export", "FB_TestReportFormatter.methods"),
         ]
         for parent, mname, ret, folder, msub in methods:
             payload = {

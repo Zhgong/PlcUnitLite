@@ -2,16 +2,16 @@
 
 [English](README.md) | [中文文档](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.1.0)
+[![License: Custom (Anthropic Excluded)](https://img.shields.io/badge/License-Custom%20(Anthropic%20Excluded)-orange.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-2.2.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.2.0)
 [![CODESYS](https://img.shields.io/badge/CODESYS-V3.5%20SP20%2B%20%7C%20SP22-0052CC.svg)](https://www.codesys.com/)
 
 **Zero-third-party-dependency native IEC 61131-3 ST unit & multi-cycle async E2E test library for CODESYS V3.5**, featuring a built-in parameterized **WebVisu dashboard Frame (`Visu_PlcUnitPanel`, `1000×608 px`)**.
 
 - **Namespace**: `PlcUnit`
 - **Dependencies**: Only system `Standard` (no `CmpLog`, no `SysFile`, no external test runners)
-- **Footprint**: 8 POUs (~43 KB compiled)
-- **License**: [MIT](LICENSE)
+- **Footprint**: 9 POUs (~49 KB compiled)
+- **License**: [Custom (MIT-based, Anthropic Excluded)](LICENSE)
 
 ---
 
@@ -31,9 +31,9 @@
 | **Built-in WebVisu Dashboard** | **Yes** (`PlcUnit.Visu_PlcUnitPanel` `1000×608 px`) | No (IDE log / XML report) |
 | **Multi-cycle Async E2E** | **First-class** (`FB_AsyncTestStep` + `FB_AsyncTestRunner`) | Possible via `TEST_FINISHED()` state machines |
 | **Test Definition Style** | Composition (`FB_TestAssert` + `FB_TestRunner`) | OOP inheritance (`EXTENDS FB_TestSuite`) |
-| **xUnit / JUnit XML Export** | Not built-in (read `ST_UnitTestSummary` via ADS/OPC-UA/MCP) | **Built-in** (`SysFile`) |
+| **xUnit / JUnit XML Export** | **Yes** (in-PLC TAP/CSV `FB_TestReportFormatter` + host CLI `scripts/export_report.py` for JUnit XML/JSON/MD) | **Built-in** (`SysFile`) |
 | **Array / `ANY` Assertions** | Focused core set (`BOOL`, `INT`, `DINT`, `LREAL`, `STRING`) | Extensive (arrays, `ANY`, buffers) |
-| **Library Size** | ~43 KB compiled (8 POUs) | Larger multi-module framework |
+| **Library Size** | ~49 KB compiled (9 POUs) | Larger multi-module framework |
 
 See the full comparison and selection guide in [docs/vs-cfunit-counit.md](docs/vs-cfunit-counit.md).
 
@@ -54,11 +54,11 @@ Add the free GitHub Pages download server **once** in CODESYS IDE:
 
 ### Option B: Manual Release Download
 
-Download from [**GitHub Releases `v2.1.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.1.0):
+Download from [**GitHub Releases `v2.2.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.2.0):
 
-- `PlcUnitLite-v2.1.0.compiled-library` — install via `Tools -> Library Repository -> Install...`
-- `PlcUnitLite-v2.1.0.library` — editable source library (for inspection or modification)
-- `PlcUnitLite_Example-v2.1.0.project` — runnable WebVisu QuickStart example (pure WebVisu, no TargetVisu required)
+- `PlcUnitLite-v2.2.0.compiled-library` — install via `Tools -> Library Repository -> Install...`
+- `PlcUnitLite-v2.2.0.library` — editable source library (for inspection or modification)
+- `PlcUnitLite_Example-v2.2.0.project` — runnable WebVisu QuickStart example (pure WebVisu, no TargetVisu required)
 
 ### Option C: Build from Source
 
@@ -121,6 +121,23 @@ Drop a **Frame** element (`1000×608 px`) referencing `PlcUnit.Visu_PlcUnitPanel
 | `xRunReq` | `VAR_IN_OUT` | `PRG_UnitTests.xRunAll` |
 | `sTitle` | `VAR_INPUT` | `'QuickStart - Sync Unit Tests (2 Suites)'` |
 
+### 4. Export Test Results (TAP v13 / CSV / JUnit XML / JSON / Markdown)
+
+In-PLC zero-dep formatter (`Standard` only, no `SysFile`):
+
+```iecst
+iLines := fbReport.FormatTap(stSummary);   (* or fbReport.FormatCsv(stSummary) *)
+(* Output stored in fbReport.arLines[1..iLines] *)
+```
+
+Host / CI CLI exporter (generates JUnit XML, JSON, Markdown, TAP, CSV from a live PLC):
+
+```powershell
+python scripts\export_report.py --pipe codesys_mcp_pipe `
+  --var-prefix PRG_UnitTests.stSummary,PRG_AsyncE2ETests.stSummary `
+  --output-dir reports --fail-on-error
+```
+
 ---
 
 ## Documentation
@@ -134,4 +151,6 @@ Drop a **Frame** element (`1000×608 px`) referencing `PlcUnit.Visu_PlcUnitPanel
 
 ## License
 
-[MIT](LICENSE) © 2026 Zhgong
+[Custom MIT-based License (Excluding Anthropic, PBC)](LICENSE) © 2026 Zhgong.
+
+This repository is source-available under a custom MIT-based license that explicitly excludes **Anthropic, PBC** (and its affiliates, subsidiaries, successors, and contractors acting on its behalf, including AI/ML model training, fine-tuning, and evaluation) unless separately licensed in writing. Note: GitHub displays this as `Custom / Other`, not standard OSI `MIT`. Previous release `v2.1.0` remains under its original published license.

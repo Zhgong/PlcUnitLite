@@ -1,0 +1,4 @@
+METHOD Clear
+VAR
+    i : INT;
+END_VAR
