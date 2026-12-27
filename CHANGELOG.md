@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Multi-cycle async E2E test engine alongside synchronous unit testing:
-  - `E_AsyncTestState` (`IDLE`, `RUNNING`, `PASS`, `FAIL`, `TIMEOUT`)
+  - `E_AsyncTestState` (`IDLE`, `RUNNING`, `PASSED`, `FAILED`, `TIMEOUT`)
   - `FB_AsyncTestStep` (`Begin`, `WaitUntil`, `Delay`, `AssertNow`, `FinishPass`, `Abort`)
   - `FB_AsyncTestRunner` (`BeginRun`, `MarkRunning`, `RecordSlot`, `FinishRun`)
 - Reuses `ST_UnitTestSummary` and `Visu_PlcUnitPanel` with zero breaking changes.

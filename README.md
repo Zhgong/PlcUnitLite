@@ -1,28 +1,137 @@
 # PlcUnitLite
 
-Zero-third-party-dependency native IEC 61131-3 ST unit & multi-cycle async E2E test library for CODESYS V3.5, with a built-in parameterized WebVisu dashboard Frame (`Visu_PlcUnitPanel`).
+[English](README.md) | [中文文档](README.zh-CN.md)
 
-- Namespace: `PlcUnit`
-- Version: `2.1.0.0` (depends only on system `Standard`)
-- License: MIT
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-2.1.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.1.0)
+[![CODESYS](https://img.shields.io/badge/CODESYS-V3.5%20SP20%2B%20%7C%20SP22-0052CC.svg)](https://www.codesys.com/)
 
-## Status
+**Zero-third-party-dependency native IEC 61131-3 ST unit & multi-cycle async E2E test library for CODESYS V3.5**, featuring a built-in parameterized **WebVisu dashboard Frame (`Visu_PlcUnitPanel`, `1000×608 px`)**.
 
-This repository is being extracted into a standalone public release:
-- `#1` Repository initialization, ST sources & standalone build script
-- `#2` Minimal runnable QuickStart example project (coming next)
-- `#3` Bilingual README, full documentation, v2.1.0 Release & GitHub Pages `CODESYSLibs` server (coming next)
+- **Namespace**: `PlcUnit`
+- **Dependencies**: Only system `Standard` (no `CmpLog`, no `SysFile`, no external test runners)
+- **Footprint**: 8 POUs (~43 KB compiled)
+- **License**: [MIT](LICENSE)
 
-## Build from Source
+---
 
-Requires CODESYS V3.5 SP22 Patch 2 (or compatible) with the CODESYS MCP plugin running.
+## Screenshots (Live CODESYS Control Win WebVisu)
+
+| Sync Unit Tests (`Visu_UnitTests`) | Multi-Cycle Async E2E (`Visu_AsyncE2E`) |
+| :---: | :---: |
+| ![Sync Unit Tests](docs/assets/quickstart-unit-tests.png) | ![Async E2E Tests](docs/assets/quickstart-async-e2e.png) |
+
+---
+
+## Why PlcUnitLite?
+
+| Feature | **PlcUnitLite** | CfUnit / coUnit |
+| :--- | :--- | :--- |
+| **Third-party / Sys deps** | **None** (only `Standard`) | Requires `CmpLog` / `SysFile` / `SysTime` etc. |
+| **Built-in WebVisu Dashboard** | **Yes** (`PlcUnit.Visu_PlcUnitPanel` `1000×608 px`) | No (IDE log / XML report) |
+| **Multi-cycle Async E2E** | **First-class** (`FB_AsyncTestStep` + `FB_AsyncTestRunner`) | Possible via `TEST_FINISHED()` state machines |
+| **Test Definition Style** | Composition (`FB_TestAssert` + `FB_TestRunner`) | OOP inheritance (`EXTENDS FB_TestSuite`) |
+| **xUnit / JUnit XML Export** | Not built-in (read `ST_UnitTestSummary` via ADS/OPC-UA/MCP) | **Built-in** (`SysFile`) |
+| **Array / `ANY` Assertions** | Focused core set (`BOOL`, `INT`, `DINT`, `LREAL`, `STRING`) | Extensive (arrays, `ANY`, buffers) |
+| **Library Size** | ~43 KB compiled (8 POUs) | Larger multi-module framework |
+
+See the full comparison and selection guide in [docs/vs-cfunit-counit.md](docs/vs-cfunit-counit.md).
+
+---
+
+## Quick Install
+
+### Option A: CODESYS Library Download Server (Recommended)
+
+Add the free GitHub Pages download server **once** in CODESYS IDE:
+
+1. Go to **`Tools` → `Options...` → `Libraries` → `Library Download`**.
+2. Add the URL:
+   ```text
+   https://zhgong.github.io/PlcUnitLite/CODESYSLibs/
+   ```
+3. In any project referencing `PlcUnitLite`, open **Library Manager** and click **`Download Missing Libraries`**.
+
+### Option B: Manual Release Download
+
+Download from [**GitHub Releases `v2.1.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.1.0):
+
+- `PlcUnitLite-v2.1.0.compiled-library` — install via `Tools -> Library Repository -> Install...`
+- `PlcUnitLite-v2.1.0.library` — editable source library (for inspection or modification)
+- `PlcUnitLite_Example-v2.1.0.project` — runnable WebVisu QuickStart example (pure WebVisu, no TargetVisu required)
+
+### Option C: Build from Source
 
 ```powershell
 python scripts\build_library.py --pipe codesys_mcp_pipe
 ```
 
-Options:
-- `--pipe <name>`: Target CODESYS IDE MCP named pipe (defaults to `$CODESYS_MCP_PIPE` or `codesys_mcp_pipe`)
-- `--no-install`: Skip installing the compiled library into the local CODESYS Library Repository
-- `--output-dir <dir>`: Custom output directory for `PlcUnitLite.library` and `PlcUnitLite.compiled-library`
-- `--reopen-project <path>`: Re-open a `.project` file after building/installing
+Full installation instructions (including source build options): [docs/getting-started.md](docs/getting-started.md).
+
+---
+
+## 5-Minute Quick Start
+
+### 1. Synchronous Unit Test (`FB_TestAssert` + `FB_TestRunner`)
+
+```iecst
+(* Inside a test suite FB method *)
+fbAssert.Reset();
+fbAssert.AssertLrealNear(FC_Clamp(142.0, 0.0, 100.0), 100.0, 1E-6, 'High clamp');
+fbAssert.AssertTrue(FC_Clamp(50.0, 0.0, 100.0) = 50.0, 'Mid passthrough');
+RunMathSuite := fbAssert.GetResult('Math Clamp [FC_Clamp]');
+
+(* Inside PRG_UnitTests *)
+IF xRunAll THEN
+    xRunAll := FALSE;
+    fbRunner.BeginRun();
+    stRes := fbSuites.RunMathSuite();
+    fbRunner.RecordSuite(stRes.sName, stRes.iTotal, stRes.iPassed, stRes.iFailed, stRes.sFirstFail);
+    fbRunner.FinishRun();
+    stSummary := fbRunner.stSummary;
+END_IF
+```
+
+### 2. Multi-Cycle Async E2E (`FB_AsyncTestStep` + `FB_AsyncTestRunner`)
+
+> **Tip:** `FB_AsyncTestStep.Begin()` starts at **`iStep := 1`** (1-indexed).
+
+```iecst
+CASE fbStep.iStep OF
+    1:
+        xOpenCmd := TRUE;
+        fbStep.WaitUntil(fbValve.xOpened, 2000, 20, 'Valve opened');
+    2:
+        fbStep.Delay(200, 20);
+    3:
+        fbStep.AssertNow(fbValve.rPosition_Pct >= 99.9, 'Position >= 99.9%');
+        IF fbStep.eState = PlcUnit.E_AsyncTestState.RUNNING THEN
+            fbStep.FinishPass();
+        END_IF
+END_CASE
+```
+
+### 3. Embed the Built-in WebVisu Dashboard
+
+Drop a **Frame** element (`1000×608 px`) referencing `PlcUnit.Visu_PlcUnitPanel` and bind its 3 parameters:
+
+| Parameter | Direction | Example Binding |
+| :--- | :--- | :--- |
+| `stSummary` | `VAR_IN_OUT` | `PRG_UnitTests.stSummary` |
+| `xRunReq` | `VAR_IN_OUT` | `PRG_UnitTests.xRunAll` |
+| `sTitle` | `VAR_INPUT` | `'QuickStart - Sync Unit Tests (2 Suites)'` |
+
+---
+
+## Documentation
+
+- [Getting Started & Installation](docs/getting-started.md)
+- [API Reference](docs/api-reference.md)
+- [WebVisu Panel Guide (`Visu_PlcUnitPanel`)](docs/webvisu-panel.md)
+- [PlcUnitLite vs. CfUnit / coUnit](docs/vs-cfunit-counit.md)
+- [QuickStart Example Project](examples/QuickStart/)
+- [Changelog](CHANGELOG.md)
+
+## License
+
+[MIT](LICENSE) © 2026 Zhgong

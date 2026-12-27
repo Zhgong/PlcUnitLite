@@ -162,7 +162,11 @@ def main():
             if real_warnings:
                 raise RuntimeError("%s had warnings: %s" % (vname, real_warnings))
 
-        print("=== [5/6] Configure WebVisu & compile ===", flush=True)
+        print("=== [5/6] Remove TargetVisu, configure WebVisu & compile ===", flush=True)
+        try:
+            c.call("delete_pou", {"name": "TargetVisu"})
+        except Exception:
+            pass
         wv = check_ok(c.call("configure_webvisu", {
             "start_visualization": "Visu_UnitTests",
             "htm_file_name": "webvisu",
