@@ -48,7 +48,7 @@ Add the free GitHub Pages download server **once** in CODESYS IDE:
 1. Go to **`Tools` → `Options...` → `Libraries` → `Library Download`**.
 2. Add the URL:
    ```text
-   https://zhgong.github.io/PlcUnitLite/CODESYSLibs/
+   https://justdong.net/PlcUnitLite/CODESYSLibs/
    ```
 3. In any project referencing `PlcUnitLite`, open **Library Manager** and click **`Download Missing Libraries`**.
 

@@ -48,7 +48,7 @@
 1. 打开 **`Tools` → `Options...` → `Libraries` → `Library Download`**。
 2. 添加以下地址：
    ```text
-   https://zhgong.github.io/PlcUnitLite/CODESYSLibs/
+   https://justdong.net/PlcUnitLite/CODESYSLibs/
    ```
 3. 在任何引用了 `PlcUnitLite` 的工程中，打开 **Library Manager** 点击 **`Download Missing Libraries`** 即可自动拉取。
 

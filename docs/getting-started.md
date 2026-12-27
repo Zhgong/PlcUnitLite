@@ -12,7 +12,7 @@ This guide covers all supported ways to install **PlcUnitLite** (`v2.1.0.0`, nam
 2. Navigate to **`Tools` → `Options...` → `Libraries` → `Library Download`**.
 3. Click **`Add...`** and enter:
    ```text
-   https://zhgong.github.io/PlcUnitLite/CODESYSLibs/
+   https://justdong.net/PlcUnitLite/CODESYSLibs/
    ```
 4. Click **`OK`**.
 5. Open any project that references `PlcUnitLite, 2.1.0.0 (Zhgong)` and open **Library Manager**.
