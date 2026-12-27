@@ -8,6 +8,7 @@
 *.precompilecache
 *.compileinfo
 *.bootinfo
+*.bootinfo_guids
 *.xml.bak
 .cds_mcp/
 
