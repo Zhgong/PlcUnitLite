@@ -1,0 +1,4 @@
+METHOD Abort
+VAR_INPUT
+    sReason : STRING(80);
+END_VAR

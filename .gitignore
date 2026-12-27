@@ -1,0 +1,19 @@
+# CODESYS IDE & binary artifacts (distributed via GitHub Releases & gh-pages)
+*.library
+*.compiled-library
+*.compiled-library-ge33
+*.project
+*.opt
+*.~u
+*.precompilecache
+*.compileinfo
+*.bootinfo
+*.xml.bak
+.cds_mcp/
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db

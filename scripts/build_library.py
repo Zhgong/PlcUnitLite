@@ -1,0 +1,254 @@
+# -*- coding: utf-8 -*-
+"""Build, validate, export, and install PlcUnitLite.library via CODESYS MCP."""
+import argparse
+import json
+import os
+import sys
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+ST_ROOT = os.path.join(REPO_ROOT, "src")
+
+sys.path.insert(0, SCRIPT_DIR)
+from mcp_client import CodesysMcpClient, check_ok
+
+
+def read_version():
+    ver_file = os.path.join(REPO_ROOT, "VERSION")
+    with open(ver_file, "r", encoding="utf-8") as f:
+        ver = f.read().strip()
+    parts = ver.split(".")
+    if len(parts) == 3:
+        ver = ver + ".0"
+    return ver
+
+
+def read_text(*parts):
+    with open(os.path.join(ST_ROOT, *parts), "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def build_visu_plcunit_panel():
+    """Reusable parameterized unit-test dashboard Frame (1000x608 px)."""
+    c = []
+    # Background
+    c.append({"type": "rectangle", "x": 0, "y": 0, "width": 1000, "height": 608,
+              "fill_color": "#E2E8F0", "frame_color": "#CBD5E1"})
+
+    # Summary Banner Card (0, 0, 1000, 108)
+    c.append({"type": "rectangle", "x": 0, "y": 0, "width": 1000, "height": 108,
+              "fill_color": "stSummary.dwBannerColor", "frame_color": "#64748B"})
+    c.append({"type": "textfield", "x": 14, "y": 6, "width": 480, "height": 22,
+              "text": "%s", "variable": "sTitle", "font_size": 9})
+    c.append({"type": "textfield", "x": 820, "y": 6, "width": 166, "height": 22,
+              "text": "Suites: %d", "variable": "stSummary.iSuiteCount", "font_size": 8})
+    c.append({"type": "button", "x": 14, "y": 30, "width": 212, "height": 42,
+              "text": "Run All Unit Tests", "action": "st_code",
+              "st_code": "xRunReq := TRUE;", "font_size": 10})
+    c.append({"type": "textfield", "x": 236, "y": 30, "width": 294, "height": 42,
+              "text": "%s", "variable": "stSummary.sStatusText", "font_size": 11})
+    c.append({"type": "textfield", "x": 538, "y": 30, "width": 102, "height": 42,
+              "text": "Total: %d", "variable": "stSummary.iTotal", "font_size": 9})
+    c.append({"type": "textfield", "x": 648, "y": 30, "width": 102, "height": 42,
+              "text": "Pass: %d", "variable": "stSummary.iPassed", "font_size": 9})
+    c.append({"type": "textfield", "x": 758, "y": 30, "width": 96, "height": 42,
+              "text": "Fail: %d", "variable": "stSummary.iFailed", "font_size": 9})
+    c.append({"type": "textfield", "x": 862, "y": 30, "width": 88, "height": 42,
+              "text": "Run #%d", "variable": "stSummary.iRunCount", "font_size": 9})
+    c.append({"type": "lamp", "x": 960, "y": 39, "width": 24, "height": 24,
+              "variable": "stSummary.xAllPassed"})
+    c.append({"type": "textfield", "x": 14, "y": 76, "width": 972, "height": 26,
+              "text": "First Failure: %s", "variable": "stSummary.sFirstFail", "font_size": 9})
+
+    # 8 Adaptive Suite Cards (sy = 114 + (s - 1) * 62, h = 56)
+    for s in range(1, 9):
+        sy = 114 + (s - 1) * 62
+        c.append({"type": "rectangle", "x": 0, "y": sy, "width": 1000, "height": 56,
+                  "fill_color": "#F8FAFC", "frame_color": "#94A3B8"})
+        c.append({"type": "rectangle", "x": 0, "y": sy, "width": 14, "height": 56,
+                  "fill_color": "stSummary.arSuiteColor[%d]" % s, "frame_color": "#475569"})
+        c.append({"type": "label", "x": 22, "y": sy + 14, "width": 34, "height": 28,
+                  "text": "#%d" % s, "font_size": 9})
+        c.append({"type": "textfield", "x": 60, "y": sy + 10, "width": 410, "height": 36,
+                  "text": "%s", "variable": "stSummary.arSuiteName[%d]" % s, "font_size": 10})
+        c.append({"type": "textfield", "x": 484, "y": sy + 10, "width": 144, "height": 36,
+                  "text": "Passed: %d", "variable": "stSummary.arSuitePassed[%d]" % s, "font_size": 9})
+        c.append({"type": "textfield", "x": 638, "y": sy + 10, "width": 136, "height": 36,
+                  "text": "Total: %d", "variable": "stSummary.arSuiteTotal[%d]" % s, "font_size": 9})
+        c.append({"type": "textfield", "x": 784, "y": sy + 10, "width": 136, "height": 36,
+                  "text": "Failed: %d", "variable": "stSummary.arSuiteFailed[%d]" % s, "font_size": 9})
+        c.append({"type": "lamp", "x": 950, "y": sy + 16, "width": 24, "height": 24,
+                  "variable": "stSummary.arSuitePass[%d]" % s})
+        # Adaptive hide mask (distinct Invisible expression per card)
+        c.append({"type": "rectangle", "x": 0, "y": sy, "width": 1000, "height": 56,
+                  "fill_color": "#E2E8F0", "frame_color": "#E2E8F0",
+                  "properties": {"State variables.Invisible": "stSummary.iSuiteCount >= %d" % s}})
+    return c
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pipe", default=os.environ.get("CODESYS_MCP_PIPE", "codesys_mcp_pipe"),
+                    help="Target CODESYS IDE MCP pipe name")
+    ap.add_argument("--no-install", action="store_true",
+                    help="Skip installing into local CODESYS Library Repository")
+    ap.add_argument("--output-dir", default="",
+                    help="Output directory for PlcUnitLite.library (default: repo root)")
+    ap.add_argument("--reopen-project", default="",
+                    help="Optional path to a .project file to re-open after build/install")
+    args = ap.parse_args()
+
+    version = read_version()
+    out_dir = os.path.abspath(args.output_dir) if args.output_dir else REPO_ROOT
+    os.makedirs(out_dir, exist_ok=True)
+    lib_path = os.path.join(out_dir, "PlcUnitLite.library")
+
+    c = CodesysMcpClient(pipe=args.pipe)
+    try:
+        print("=== [1/6] Create PlcUnitLite.library v%s on pipe=%s ===" % (version, args.pipe), flush=True)
+        cr = check_ok(c.call("create_library_project", {
+            "path": lib_path,
+            "company": "Zhgong",
+            "title": "PlcUnitLite",
+            "version": version,
+            "default_namespace": "PlcUnit",
+            "author": "Zhgong",
+            "description": "Zero-third-party-dependency native IEC 61131-3 ST sync unit & multi-cycle async E2E test framework with Visu_PlcUnitPanel Frame.",
+            "template": "empty",
+            "close_existing": True,
+        }), "create_library_project")
+        print("  created:", cr.get("path"), "isLibrary=", cr.get("isLibrary"), flush=True)
+
+        print("=== [2/6] Reference Standard library (scope=project) ===", flush=True)
+        al = check_ok(c.call("add_library", {
+            "name": "Standard",
+            "scope": "project",
+        }), "add_library(Standard)")
+        print("  added Standard:", al.get("message", al.get("success")), flush=True)
+
+        print("=== [3/6] Write library POUs & methods ===", flush=True)
+        pous = [
+            ("POUs/01_Types/PlcUnitConfig",        "GVL",           read_text("01_types", "PlcUnitConfig.st"), ""),
+            ("POUs/01_Types/E_AsyncTestState",     "DUT",           read_text("01_types", "E_AsyncTestState.st"), ""),
+            ("POUs/01_Types/ST_TestSuiteResult",   "DUT",           read_text("01_types", "ST_TestSuiteResult.st"), ""),
+            ("POUs/01_Types/ST_UnitTestSummary",   "DUT",           read_text("01_types", "ST_UnitTestSummary.st"), ""),
+            ("POUs/02_Assert/FB_TestAssert",       "FunctionBlock", read_text("02_assert", "FB_TestAssert.decl.st"), read_text("02_assert", "FB_TestAssert.impl.st")),
+            ("POUs/03_Runner/FB_TestRunner",       "FunctionBlock", read_text("03_runner", "FB_TestRunner.decl.st"), read_text("03_runner", "FB_TestRunner.impl.st")),
+            ("POUs/03_Runner/FB_AsyncTestStep",    "FunctionBlock", read_text("03_runner", "FB_AsyncTestStep.decl.st"), read_text("03_runner", "FB_AsyncTestStep.impl.st")),
+            ("POUs/03_Runner/FB_AsyncTestRunner",  "FunctionBlock", read_text("03_runner", "FB_AsyncTestRunner.decl.st"), read_text("03_runner", "FB_AsyncTestRunner.impl.st")),
+        ]
+        for name, ptype, decl, impl in pous:
+            check_ok(c.call("write_pou", {
+                "name": name,
+                "type": ptype,
+                "declaration": decl,
+                "implementation": impl,
+            }), "write_pou " + name)
+            print("  wrote %-36s (%s)" % (name, ptype), flush=True)
+
+        methods = [
+            ("FB_TestAssert",      "Reset",           None,                 "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertTrue",      "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertFalse",     "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertIntEq",     "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertDintEq",    "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertLrealNear", "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertStringEq",  "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "GetResult",       "ST_TestSuiteResult", "02_assert", "methods"),
+            ("FB_TestRunner",      "BeginRun",        None,                 "03_runner", "methods"),
+            ("FB_TestRunner",      "RecordSuite",     None,                 "03_runner", "methods"),
+            ("FB_TestRunner",      "FinishRun",       None,                 "03_runner", "methods"),
+            ("FB_AsyncTestStep",   "Begin",           None,                 "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestStep",   "WaitUntil",       "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestStep",   "Delay",           "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestStep",   "AssertNow",       "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestStep",   "FinishPass",      None,                 "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestStep",   "Abort",           None,                 "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestRunner", "BeginRun",        None,                 "03_runner", "FB_AsyncTestRunner.methods"),
+            ("FB_AsyncTestRunner", "MarkRunning",     None,                 "03_runner", "FB_AsyncTestRunner.methods"),
+            ("FB_AsyncTestRunner", "RecordSlot",      None,                 "03_runner", "FB_AsyncTestRunner.methods"),
+            ("FB_AsyncTestRunner", "FinishRun",       None,                 "03_runner", "FB_AsyncTestRunner.methods"),
+        ]
+        for parent, mname, ret, folder, msub in methods:
+            payload = {
+                "parent": parent,
+                "name": mname,
+                "declaration": read_text(folder, msub, mname + ".decl.st"),
+                "implementation": read_text(folder, msub, mname + ".impl.st"),
+            }
+            if ret:
+                payload["return_type"] = ret
+            check_ok(c.call("create_method", payload), "create_method %s.%s" % (parent, mname))
+            print("  method %s.%s -> %s" % (parent, mname, ret or "VOID"), flush=True)
+
+        print("=== [4/6] Create reusable Visu_PlcUnitPanel Frame (1000x608) ===", flush=True)
+        iface_decl = (
+            "VAR_IN_OUT\n"
+            "    stSummary : ST_UnitTestSummary;\n"
+            "    xRunReq : BOOL;\n"
+            "END_VAR\n"
+            "VAR_INPUT\n"
+            "    sTitle : STRING(40) := 'PLC Unit Tests';\n"
+            "END_VAR"
+        )
+        ctrls = build_visu_plcunit_panel()
+        cv = check_ok(c.call("create_visualization", {
+            "visu_name": "Visu_PlcUnitPanel",
+            "width": 1000,
+            "height": 608,
+            "overwrite": True,
+            "interface_declaration": iface_decl,
+            "controls": ctrls,
+        }), "create_visualization(Visu_PlcUnitPanel)")
+        print("  mode=%s elementCount=%s warnings=%s" % (
+            cv.get("creationMode"), cv.get("elementCount"), cv.get("warnings")), flush=True)
+        real_warnings = [w for w in (cv.get("warnings") or []) if "used XML fallback" not in str(w)]
+        if real_warnings:
+            raise RuntimeError("Visu_PlcUnitPanel had warnings: %s" % real_warnings)
+
+        ins = check_ok(c.call("inspect_visu_bindings", {"visu_name": "Visu_PlcUnitPanel"}), "inspect Visu_PlcUnitPanel")
+        got_iface = ins.get("interfaceDeclaration") or ""
+        print("  elementCount=%s bindingCount=%s" % (ins.get("elementCount"), ins.get("bindingCount")), flush=True)
+        print("  interfaceDeclaration:\n" + got_iface, flush=True)
+        for tok in ("stSummary", "xRunReq", "sTitle"):
+            if tok not in got_iface:
+                raise RuntimeError("Visu_PlcUnitPanel interfaceDeclaration missing '%s': %r" % (tok, got_iface))
+
+        check_ok(c.call("save_project"), "save_project")
+
+        print("=== [5/6] Validate all pool objects (0 errors, 0 warnings) ===", flush=True)
+        chk = check_ok(c.call("check_all_pool_objects", {"min_severity": "Warning"}), "check_all_pool_objects")
+        print("  check_all_pool_objects: errors=%s warnings=%s" % (
+            chk.get("errorCount"), chk.get("warningCount")), flush=True)
+        if chk.get("errorCount", 0) > 0 or chk.get("warningCount", 0) > 0:
+            print(json.dumps(chk, indent=2, ensure_ascii=False), flush=True)
+            raise RuntimeError("Pool check failed: %s errors, %s warnings" % (
+                chk.get("errorCount"), chk.get("warningCount")))
+
+        print("=== [6/6] Export .compiled-library & install into Repository ===", flush=True)
+        sc = check_ok(c.call("save_compiled_library", {
+            "check_before_export": True,
+            "save_source_library": True,
+        }), "save_compiled_library")
+        print("  compiled:", sc.get("outputPath", json.dumps(sc, ensure_ascii=False)), flush=True)
+
+        if not args.no_install:
+            inst = check_ok(c.call("install_library", {
+                "compiled": True,
+                "overwrite": True,
+                "check_before_export": True,
+            }), "install_library")
+            print("  installed:", json.dumps(inst, ensure_ascii=False), flush=True)
+
+        if args.reopen_project:
+            c.call("close_project")
+            ro = check_ok(c.call("open_project", {"path": args.reopen_project}), "open_project")
+            print("  reopened:", ro.get("path", json.dumps(ro, ensure_ascii=False)), flush=True)
+
+        print("SUCCESS: PlcUnitLite %s (namespace PlcUnit) ready!" % version, flush=True)
+    finally:
+        c.close()
+
+
+if __name__ == "__main__":
+    main()
