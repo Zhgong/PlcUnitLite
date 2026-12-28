@@ -132,3 +132,23 @@ Outputs: `arLines : ARRAY[1..PlcUnitConfig.MAX_REPORT_LINES] OF STRING(255)`, `i
 ### Host/CI Exporter (`scripts/export_report.py`)
 
 Reads one or more `ST_UnitTestSummary` instances from a live PLC over MCP (or from `--from-json`) and writes standard **JUnit XML** (`.junit.xml`), **JSON** (`.json`), **Markdown** (`.md`), **TAP v13** (`.tap`), and **CSV** (`.csv`). Supports `--fail-on-error` for CI gates.
+
+The [host exporter](../scripts/export_report.py) also supports `--format html` and includes a self-contained
+HTML file in `--format all`. It reads optional `iSkipped`, `udiDuration_Ms`,
+`arSuiteSkipped` and `arSuiteDuration_Ms` fields when available. Missing
+fields default to zero for older summaries, which does not establish that
+the PLC measured zero elapsed time.
+
+For OPC UA, the [read adapter](../scripts/opcua_client.py) requires `asyncua` (preferred) or `opcua` in the host Python
+environment and select `--backend opcua`. MCP remains the default; passing
+`--from-json` selects the dependency-free JSON path. For example:
+
+    python scripts/export_report.py --backend opcua --opcua-url opc.tcp://localhost:4840 --opcua-ns 4 --var-prefix Application.PRG_UnitTests.stSummary --format all
+
+The adapter constructs string node IDs as
+`ns=<namespace>;s=<node-prefix><variable-path>`. Set
+`--opcua-node-prefix` to match the server's published symbols and namespace.
+Use `--opcua-user` and the `OPCUA_PASSWORD` environment variable if required.
+The adapter only reads values. Configure the server's endpoint security and
+access permissions appropriately before connecting. No physical PLC is
+required for the mocked tests.
