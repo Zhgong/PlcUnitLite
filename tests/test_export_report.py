@@ -52,7 +52,7 @@ class ExportTests(unittest.TestCase):
         self.assertIn("1.250 s", page)
 
     def test_optional_plc_fields_and_old_version(self):
-        values = {"P.iSuiteCount": 1, "P.xAllPassed": True, "P.iTotal": 3,
+        values = {"P.iSuiteCount": 1, "P.xDone": True, "P.xAllPassed": True, "P.iTotal": 3,
                   "P.arSuiteName[1]": "STRING#'Suite'", "P.arSuitePass[1]": True}
         old = export.read_summary_from_plc(FakeVariables(values), "P")
         self.assertEqual((old["skipped"], old["durationMs"]), (0, 0))
@@ -62,6 +62,10 @@ class ExportTests(unittest.TestCase):
         new = export.read_summary_from_plc(FakeVariables(values), "P")
         self.assertEqual((new["skipped"], new["durationMs"]), (2, 1500))
         self.assertEqual(new["suites"][0]["skipped"], 2)
+
+    def test_missing_required_nodes_are_not_a_successful_empty_report(self):
+        with self.assertRaises(RuntimeError):
+            export.read_summary_from_plc(FakeVariables({}), "P")
 
     def test_json_cli_and_failure_exit(self):
         with tempfile.TemporaryDirectory() as tmp:

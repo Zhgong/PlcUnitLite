@@ -88,6 +88,9 @@ def read_summary_from_plc(client, var_prefix):
     ]
     exprs = ["%s.%s" % (var_prefix, f) for f in scalar_fields]
     vals = client.read_vars(exprs)
+    required = ["%s.%s" % (var_prefix, f) for f in ("xDone", "xAllPassed", "iTotal", "iSuiteCount")]
+    if any(name not in vals for name in required):
+        raise RuntimeError("Required PLC summary nodes are missing; check namespace and node prefix")
     optional = _read_optional(client, ["%s.%s" % (var_prefix, f)
                                  for f in ("iSkipped", "udiDuration_Ms")])
 
