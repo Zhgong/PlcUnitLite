@@ -1,0 +1,1 @@
+AssertUdintEq := AssertTrue(xCond := (udiExpected = udiActual), sCaseName := sCaseName);

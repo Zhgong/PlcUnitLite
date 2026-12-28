@@ -1,0 +1,1 @@
+AssertDwordEq := AssertTrue(xCond := (dwExpected = dwActual), sCaseName := sCaseName);

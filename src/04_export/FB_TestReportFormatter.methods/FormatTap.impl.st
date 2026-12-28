@@ -28,7 +28,13 @@ FOR i := 1 TO iCount DO
             sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuitePassed[i]));
             sLine := Standard.CONCAT(sLine, '/');
             sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteTotal[i]));
-            sLine := Standard.CONCAT(sLine, ')');
+            IF stSummary.arSuiteSkipped[i] > 0 THEN
+                sLine := Standard.CONCAT(sLine, ', skipped=');
+                sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteSkipped[i]));
+            END_IF
+            sLine := Standard.CONCAT(sLine, ', ');
+            sLine := Standard.CONCAT(sLine, UDINT_TO_STRING(stSummary.arSuiteDuration_Ms[i]));
+            sLine := Standard.CONCAT(sLine, 'ms)');
         ELSE
             sLine := Standard.CONCAT('not ok ', INT_TO_STRING(i));
             sLine := Standard.CONCAT(sLine, ' - ');
@@ -39,7 +45,13 @@ FOR i := 1 TO iCount DO
             sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteTotal[i]));
             sLine := Standard.CONCAT(sLine, ', failed=');
             sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteFailed[i]));
-            sLine := Standard.CONCAT(sLine, ')');
+            IF stSummary.arSuiteSkipped[i] > 0 THEN
+                sLine := Standard.CONCAT(sLine, ', skipped=');
+                sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteSkipped[i]));
+            END_IF
+            sLine := Standard.CONCAT(sLine, ', ');
+            sLine := Standard.CONCAT(sLine, UDINT_TO_STRING(stSummary.arSuiteDuration_Ms[i]));
+            sLine := Standard.CONCAT(sLine, 'ms)');
         END_IF
         iLineCount := iLineCount + 1;
         arLines[iLineCount] := sLine;
@@ -54,6 +66,10 @@ IF iLineCount < PlcUnitConfig.MAX_REPORT_LINES THEN
     sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iPassed));
     sLine := Standard.CONCAT(sLine, ' failed=');
     sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iFailed));
+    sLine := Standard.CONCAT(sLine, ' skipped=');
+    sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iSkipped));
+    sLine := Standard.CONCAT(sLine, ' duration_ms=');
+    sLine := Standard.CONCAT(sLine, UDINT_TO_STRING(stSummary.udiDuration_Ms));
     sLine := Standard.CONCAT(sLine, ' run=');
     sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iRunCount));
     iLineCount := iLineCount + 1;

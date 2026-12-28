@@ -10,7 +10,7 @@ END_IF
 
 IF iLineCount < PlcUnitConfig.MAX_REPORT_LINES THEN
     iLineCount := iLineCount + 1;
-    arLines[iLineCount] := 'index,suite,total,passed,failed,status';
+    arLines[iLineCount] := 'index,suite,total,passed,failed,skipped,duration_ms,status';
 END_IF
 
 FOR i := 1 TO iCount DO
@@ -28,6 +28,10 @@ FOR i := 1 TO iCount DO
         sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuitePassed[i]));
         sLine := Standard.CONCAT(sLine, ',');
         sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteFailed[i]));
+        sLine := Standard.CONCAT(sLine, ',');
+        sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.arSuiteSkipped[i]));
+        sLine := Standard.CONCAT(sLine, ',');
+        sLine := Standard.CONCAT(sLine, UDINT_TO_STRING(stSummary.arSuiteDuration_Ms[i]));
         sLine := Standard.CONCAT(sLine, ',');
         sLine := Standard.CONCAT(sLine, sStatus);
         iLineCount := iLineCount + 1;
@@ -48,6 +52,10 @@ IF iLineCount < PlcUnitConfig.MAX_REPORT_LINES THEN
     sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iPassed));
     sLine := Standard.CONCAT(sLine, ',');
     sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iFailed));
+    sLine := Standard.CONCAT(sLine, ',');
+    sLine := Standard.CONCAT(sLine, INT_TO_STRING(stSummary.iSkipped));
+    sLine := Standard.CONCAT(sLine, ',');
+    sLine := Standard.CONCAT(sLine, UDINT_TO_STRING(stSummary.udiDuration_Ms));
     sLine := Standard.CONCAT(sLine, ',');
     sLine := Standard.CONCAT(sLine, sStatus);
     iLineCount := iLineCount + 1;

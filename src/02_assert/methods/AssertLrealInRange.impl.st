@@ -1,0 +1,1 @@
+AssertLrealInRange := AssertTrue(xCond := ((rActual >= rMin) AND (rActual <= rMax)), sCaseName := sCaseName);

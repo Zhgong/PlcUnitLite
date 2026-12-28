@@ -1,6 +1,7 @@
 stSummary.iRunCount := stSummary.iRunCount + 1;
+stSummary.udiDuration_Ms := TIME_TO_UDINT(TIME() - tRunStart);
 stSummary.xDone := TRUE;
-stSummary.xAllPassed := (stSummary.iFailed = 0) AND (stSummary.iTotal > 0);
+stSummary.xAllPassed := (stSummary.iFailed = 0) AND ((stSummary.iTotal > 0) OR (stSummary.iSkipped > 0));
 
 IF stSummary.xAllPassed THEN
     sTmp := Standard.CONCAT('ALL ', INT_TO_STRING(stSummary.iPassed));

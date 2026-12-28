@@ -1,0 +1,4 @@
+METHOD Skip
+VAR_INPUT
+    sCaseName : STRING(80);
+END_VAR

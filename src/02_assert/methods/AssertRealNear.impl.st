@@ -1,0 +1,1 @@
+AssertRealNear := AssertTrue(xCond := (ABS(rActual - rExpected) <= ABS(rTol)), sCaseName := sCaseName);

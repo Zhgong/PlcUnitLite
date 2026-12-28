@@ -9,6 +9,11 @@ VAR_OUTPUT
     iTotal     : INT;
     iPassed    : INT;
     iFailed    : INT;
-    xAllPassed : BOOL := TRUE;
-    sFirstFail : STRING(100) := 'NONE';
+    xAllPassed     : BOOL := TRUE;
+    sFirstFail     : STRING(100) := 'NONE';
+    iSkipped       : INT;
+    udiDuration_Ms : UDINT;
+END_VAR
+VAR
+    tStart : TIME;
 END_VAR
