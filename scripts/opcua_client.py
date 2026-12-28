@@ -38,7 +38,10 @@ class OpcUaClient:
         async with client:
             for expression in expressions:
                 try:
-                    result[expression] = await client.get_node(self.node_id(expression)).read_value()
+                    # asyncua 3 requires explicit string parsing, while older
+                    # releases also accept a string in get_node.
+                    get_node = getattr(client, "get_node_from_string", client.get_node)
+                    result[expression] = await get_node(self.node_id(expression)).read_value()
                 except Exception as exc:
                     if not _missing_node(exc):
                         raise

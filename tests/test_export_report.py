@@ -129,6 +129,23 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(ConnectionError):
             asyncio.run(client._read_async(FakeClient, ["broken"]))
 
+    def test_async_backend_prefers_explicit_string_parser(self):
+        class FakeNode:
+            async def read_value(self):
+                return 7
+        class ModernClient:
+            def __init__(self, url): pass
+            async def __aenter__(self): return self
+            async def __aexit__(self, *args): return False
+            def get_node(self, node): raise TypeError("NodeId required")
+            def get_node_from_string(self, node):
+                self.last_node = node
+                return FakeNode()
+        import asyncio
+        client = OpcUaClient("opc.tcp://localhost", 2)
+        self.assertEqual(asyncio.run(client._read_async(ModernClient, ["P.xDone"])),
+                         {"P.xDone": 7})
+
 
 if __name__ == "__main__":
     unittest.main()
