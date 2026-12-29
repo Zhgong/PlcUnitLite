@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests (zero third-party dependencies)
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test report exporter (all 6 formats)
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys, tempfile
+
+          sample = {
+              "source": "PRG_CI.stSummary",
+              "done": True,
+              "allPassed": True,
+              "runCount": 1,
+              "total": 6,
+              "passed": 6,
+              "failed": 0,
+              "skipped": 1,
+              "durationMs": 42,
+              "suiteCount": 2,
+              "statusText": "ALL PASS",
+              "firstFail": "NONE",
+              "suites": [
+                  {
+                      "index": 1,
+                      "name": "Core_Assertions",
+                      "total": 6,
+                      "passed": 6,
+                      "failed": 0,
+                      "skipped": 0,
+                      "durationMs": 30,
+                      "allPassed": True,
+                  },
+                  {
+                      "index": 2,
+                      "name": "Optional_Hardware",
+                      "total": 0,
+                      "passed": 0,
+                      "failed": 0,
+                      "skipped": 1,
+                      "durationMs": 12,
+                      "allPassed": True,
+                  },
+              ],
+          }
+          with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+              json.dump(sample, f)
+              fixture = f.name
+          try:
+              rc = subprocess.call([
+                  sys.executable, "scripts/export_report.py",
+                  "--from-json", fixture,
+                  "--format", "all",
+                  "--output-dir", "reports",
+                  "--fail-on-error",
+              ])
+              assert rc == 0, f"export_report.py exited with {rc}"
+          finally:
+              os.unlink(fixture)
+
+          for ext in (".junit.xml", ".json", ".md", ".tap", ".csv", ".html"):
+              p = os.path.join("reports", "plcunit-report" + ext)
+              assert os.path.isfile(p) and os.path.getsize(p) > 0, f"Missing or empty: {p}"
+          print("All 6 report formats generated successfully.")
+          PY
+
+      - name: Upload smoke-test reports
+        if: matrix.python-version == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plcunit-smoke-reports
+          path: reports/
+
+      - name: Check VERSION and relative Markdown links
+        run: |
+          python - <<'PY'
+          import glob, os, re
+
+          version = open("VERSION", encoding="utf-8").read().strip()
+          assert re.match(r"^\d+\.\d+\.\d+$", version), f"Invalid VERSION format: {version!r}"
+
+          md_files = ["README.md", "README.zh-CN.md"] + sorted(glob.glob("docs/*.md"))
+          link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+          broken = []
+          for md in md_files:
+              text = open(md, encoding="utf-8").read()
+              base = os.path.dirname(os.path.abspath(md))
+              for raw in link_re.findall(text):
+                  target = raw.strip().split()[0]
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  path_part = target.split("#", 1)[0]
+                  if not path_part:
+                      continue
+                  resolved = os.path.normpath(os.path.join(base, path_part))
+                  if not os.path.exists(resolved):
+                      broken.append((md, target))
+          assert not broken, f"Broken relative Markdown links: {broken}"
+          print(f"VERSION={version} valid; checked {len(md_files)} markdown files with 0 broken links.")
+          PY
