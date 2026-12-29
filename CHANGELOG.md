@@ -5,6 +5,33 @@ All notable changes to **PlcUnitLite** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-29
+
+### Added
+- **Expanded assertions & skip support (`FB_TestAssert`)**:
+  - `AssertRealNear(rActual, rExpected, rTol, sCaseName)`
+  - `AssertLrealInRange(rActual, rMin, rMax, sCaseName)`
+  - `AssertDwordEq(dwActual, dwExpected, sCaseName)`
+  - `AssertUdintEq(udiActual, udiExpected, sCaseName)`
+  - `AssertTimeNear(tActual, tExpected, tTol, sCaseName)` (unsigned-safe diff)
+  - `Skip(sCaseName)` (increments `iSkipped` without marking suite failed or counting against `iTotal`)
+- **Per-suite & total execution timing + skip counts**:
+  - Appended `iSkipped` and `udiDuration_Ms` to `ST_TestSuiteResult` and `ST_UnitTestSummary`, plus `arSuiteSkipped[1..16]` and `arSuiteDuration_Ms[1..16]`.
+  - Added `FB_TestRunner.RecordSuiteResult(stResult)` and optional defaulted `udiDuration_Ms`/`iSkipped` parameters on `RecordSuite`.
+  - `FB_AsyncTestRunner` automatically measures per-scenario duration between `MarkRunning` and `RecordSlot`.
+  - Updated `FB_TestReportFormatter.FormatTap()` and `FormatCsv()` to include `skipped` and `duration_ms`.
+- **Upgraded `Visu_PlcUnitPanel` (`1000×608 px`)**:
+  - Kept the public Frame interface 100% unchanged (`stSummary`, `xRunReq`, `sTitle`).
+  - Added total `Time: %d ms` readout and per-suite `%d ms` badges.
+  - Added **`Only Failed`** filter button + synced indicator lamp.
+  - Added `<` / `P%d/2` / `>` pagination over 8 dynamic-index suite cards (supports all 16 suites; auto-hides pagination controls when `iSuiteCount <= 8`).
+- **OPC UA backend, real JUnit timings, HTML report, tests & CI (`scripts/export_report.py`)**:
+  - Added `--backend {mcp,opcua,json}` with lazy `asyncua` import (preferred) and legacy `opcua` fallback; `mcp` / `json` remain 100% Python stdlib zero-dependency.
+  - Graceful fallback to `0` when reading `v2.2.0` PLCs or legacy JSON fixtures missing skipped/duration fields.
+  - JUnit XML now emits real `time="%.3f"` and `skipped="%d"` attributes (`<skipped/>` for all-skipped suites, `<system-out>` for partial skips).
+  - Added self-contained single-file HTML5 dashboard (`--format html`, included in `--format all`) with KPI cards, **Only Failed** toggle, and search filter.
+  - Added `tests/test_export_report.py` (`unittest` + optional real in-process `asyncua` loopback test) and `.github/workflows/ci.yml` (Python `3.11` & `3.13` matrix).
+
 ## [2.2.0] - 2026-12-27
 
 ### Added

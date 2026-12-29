@@ -24,10 +24,11 @@ END_VAR
 
 ---
 
-## 2. Layout & Adaptive Suite Cards
+## 2. Layout, Pagination & Filtering (`v2.3.0`)
 
-- **Top Summary Banner** (`0, 0, 1000×108`): Title, `Suites: N`, `Run All Unit Tests` button, overall status text, `Total` / `Pass` / `Fail` / `Run #N`, status lamp, and `First Failure` readout.
-- **8 Adaptive Suite/Scenario Cards** (`sy = 114 + (s - 1) * 62`, `h = 56`): Automatically hide unused slots when `s > stSummary.iSuiteCount`.
+- **Top Summary Banner** (`0, 0, 1000×108`): Title, `Suites: N`, `Time: %d ms`, `Run All Unit Tests` button, **`Only Failed`** toggle button + synced lamp, overall status text, `Total` / `Pass` / `Fail` / `Run #N`, status lamp, and `First Failure` readout.
+- **Pagination (`< P1/2 >`)**: Automatically shown when `stSummary.iSuiteCount > 8` and hidden when `<= 8`, giving access to all 16 suite/scenario slots without overlapping cards.
+- **8 Dynamic-Index Suite/Scenario Cards** (`sy = 114 + (s - 1) * 62`, `h = 56`): Bind to `iOffset + s` with per-suite **`%d ms`** duration display. Unused slots and (when `Only Failed` is active) passing slots are automatically hidden.
 
 ![Unit Tests Panel](assets/quickstart-unit-tests.png)
 

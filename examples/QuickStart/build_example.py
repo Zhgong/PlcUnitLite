@@ -24,7 +24,7 @@ def build_header(active_tab):
         {"type": "rectangle", "x": 12, "y": 8, "width": 1000, "height": 42,
          "fill_color": "#F8FAFC", "frame_color": "#64748B"},
         {"type": "label", "x": 24, "y": 13, "width": 230, "height": 32,
-         "text": "PlcUnitLite v2.2 QuickStart", "font_size": 10},
+         "text": "PlcUnitLite v2.3 QuickStart", "font_size": 10},
     ]
     tabs = [
         (1, 268, 150, "1. Unit Tests", "[1] Unit Tests", "Visu_UnitTests"),
@@ -71,22 +71,40 @@ def main():
                     help="Target CODESYS IDE MCP pipe name")
     ap.add_argument("--no-download", action="store_true",
                     help="Skip downloading to CODESYS Control Win")
+    ap.add_argument("--recreate", action="store_true",
+                    help="Force recreate PlcUnitLite_Example.project instead of opening existing")
     args = ap.parse_args()
 
     c = CodesysMcpClient(pipe=args.pipe)
     try:
-        print("=== [1/6] Create PlcUnitLite_Example.project on pipe=%s ===" % args.pipe, flush=True)
-        cr = check_ok(c.call("create_project", {
-            "path": PROJ_PATH,
-            "device_preset": "control_win_x64",
-            "close_existing": True,
-        }), "create_project")
-        print("  created:", cr.get("path", PROJ_PATH), flush=True)
+        if args.recreate or not os.path.isfile(PROJ_PATH):
+            print("=== [1/6] Create PlcUnitLite_Example.project on pipe=%s ===" % args.pipe, flush=True)
+            cr = check_ok(c.call("create_project", {
+                "path": PROJ_PATH,
+                "device_preset": "control_win_x64",
+                "close_existing": True,
+            }), "create_project")
+            print("  created:", cr.get("path", PROJ_PATH), flush=True)
+        else:
+            print("=== [1/6] Open existing PlcUnitLite_Example.project on pipe=%s ===" % args.pipe, flush=True)
+            try:
+                c.call("close_project", {"save": False})
+            except Exception:
+                pass
+            op = check_ok(c.call("open_project", {
+                "path": PROJ_PATH,
+                "close_existing": True,
+            }), "open_project")
+            print("  opened:", op.get("path", PROJ_PATH), flush=True)
 
-        print("=== [2/6] Add PlcUnitLite 2.2.0.0 library ===", flush=True)
+        print("=== [2/6] Ensure PlcUnitLite 2.3.0.0 library ===", flush=True)
+        try:
+            c.call("remove_library", {"name": "PlcUnitLite", "scope": "application"})
+        except Exception:
+            pass
         al = check_ok(c.call("add_library", {
             "name": "PlcUnitLite",
-            "version": "2.2.0.0",
+            "version": "2.3.0.0",
             "company": "Zhgong",
             "scope": "application",
         }), "add_library(PlcUnitLite)")
@@ -115,14 +133,26 @@ def main():
             ("FB_TestSuite_MathAndValve", "RunValveSuite", "PlcUnit.ST_TestSuiteResult"),
         ]
         for parent, mname, ret in methods:
-            check_ok(c.call("create_method", {
+            mdecl = read_text(parent + ".methods", mname + ".decl.st")
+            mimpl = read_text(parent + ".methods", mname + ".impl.st")
+            raw = c.call("create_method", {
                 "parent": parent,
                 "name": mname,
                 "return_type": ret,
-                "declaration": read_text(parent + ".methods", mname + ".decl.st"),
-                "implementation": read_text(parent + ".methods", mname + ".impl.st"),
-            }), "create_method %s.%s" % (parent, mname))
-            print("  method %s.%s -> %s" % (parent, mname, ret), flush=True)
+                "declaration": mdecl,
+                "implementation": mimpl,
+            })
+            if "already exists" in str(raw):
+                check_ok(c.call("write_pou", {
+                    "name": "%s.%s" % (parent, mname),
+                    "type": "Method",
+                    "declaration": mdecl,
+                    "implementation": mimpl,
+                }), "write_pou %s.%s" % (parent, mname))
+                print("  updated method %s.%s -> %s" % (parent, mname, ret), flush=True)
+            else:
+                check_ok(raw, "create_method %s.%s" % (parent, mname))
+                print("  method %s.%s -> %s" % (parent, mname, ret), flush=True)
 
         print("=== [4/6] Create dual-tab WebVisu pages ===", flush=True)
         pages = [

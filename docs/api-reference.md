@@ -36,6 +36,8 @@ Returned by `FB_TestAssert.GetResult(sName)`.
 | `xAllPassed` | `BOOL` | `FALSE` | `TRUE` when `iFailed = 0` and `iTotal > 0`. |
 | `sFirstFail` | `STRING(100)` | `'NONE'` | Case name of the first failure. |
 | `dwColor` | `DWORD` | `16#FFDBEAFE` | Status bar ARGB color (green/red/blue). |
+| `iSkipped` | `INT` | `0` | Number of assertions skipped via `Skip()`. |
+| `udiDuration_Ms` | `UDINT` | `0` | Suite execution duration in milliseconds. |
 
 ### `ST_UnitTestSummary` (STRUCT)
 
@@ -55,6 +57,10 @@ Shared summary structure written by both `FB_TestRunner` and `FB_AsyncTestRunner
 | `arSuiteTotal` / `arSuitePassed` / `arSuiteFailed` | `ARRAY[1..MAX_SUITES] OF INT` | Per-slot counts. |
 | `arSuitePass` | `ARRAY[1..MAX_SUITES] OF BOOL` | Per-slot pass flag (drives indicator lamp). |
 | `arSuiteColor` | `ARRAY[1..MAX_SUITES] OF DWORD` | Per-slot left accent bar ARGB color. |
+| `iSkipped` | `INT` | Total skipped assertions across all suites/slots. |
+| `udiDuration_Ms` | `UDINT` | Total run duration in milliseconds. |
+| `arSuiteSkipped` | `ARRAY[1..MAX_SUITES] OF INT` | Per-slot skipped assertion count. |
+| `arSuiteDuration_Ms` | `ARRAY[1..MAX_SUITES] OF UDINT` | Per-slot execution duration in milliseconds. |
 
 ---
 
@@ -62,18 +68,23 @@ Shared summary structure written by both `FB_TestRunner` and `FB_AsyncTestRunner
 
 ### `FB_TestAssert`
 
-Outputs: `iTotal : INT`, `iPassed : INT`, `iFailed : INT`, `xAllPassed : BOOL`, `sFirstFail : STRING(100)`.
+Outputs: `iTotal : INT`, `iPassed : INT`, `iFailed : INT`, `iSkipped : INT`, `udiDuration_Ms : UDINT`, `xAllPassed : BOOL`, `sFirstFail : STRING(100)`.
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
-| `Reset` | `Reset()` | Clears counters, resets `xAllPassed := TRUE`, `sFirstFail := 'NONE'`. |
+| `Reset` | `Reset()` | Clears counters (including `iSkipped`), captures `tStart := TIME()`, resets `xAllPassed := TRUE`, `sFirstFail := 'NONE'`. |
 | `AssertTrue` | `AssertTrue(xCond : BOOL; sCaseName : STRING(80)) : BOOL` | Passes if `xCond` is `TRUE`. |
 | `AssertFalse` | `AssertFalse(xCond : BOOL; sCaseName : STRING(80)) : BOOL` | Passes if `xCond` is `FALSE`. |
 | `AssertIntEq` | `AssertIntEq(iActual : INT; iExpected : INT; sCaseName : STRING(80)) : BOOL` | Passes if `iActual = iExpected`. |
 | `AssertDintEq` | `AssertDintEq(diActual : DINT; diExpected : DINT; sCaseName : STRING(80)) : BOOL` | Passes if `diActual = diExpected`. |
+| `AssertUdintEq` | `AssertUdintEq(udiActual, udiExpected : UDINT; sCaseName : STRING(80)) : BOOL` | Passes if `udiActual = udiExpected`. |
+| `AssertDwordEq` | `AssertDwordEq(dwActual, dwExpected : DWORD; sCaseName : STRING(80)) : BOOL` | Passes if `dwActual = dwExpected`. |
+| `AssertRealNear` | `AssertRealNear(rActual, rExpected, rTol : REAL; sCaseName : STRING(80)) : BOOL` | Passes if `ABS(rActual - rExpected) <= rTol`. |
 | `AssertLrealNear` | `AssertLrealNear(rActual, rExpected, rTol : LREAL; sCaseName : STRING(80)) : BOOL` | Passes if `ABS(rActual - rExpected) <= rTol`. |
-| `AssertStringEq` | `AssertStringEq(sActual, sExpected : STRING(80); sCaseName : STRING(80)) : BOOL` | Passes if `sActual = sExpected`. |
-| `GetResult` | `GetResult(sName : STRING(32)) : ST_TestSuiteResult` | Snapshots current counters into `ST_TestSuiteResult`. |
+| `AssertLrealInRange` | `AssertLrealInRange(rActual, rMin, rMax : LREAL; sCaseName : STRING(80)) : BOOL` | Passes if `rMin <= rActual <= rMax`. |
+| `AssertTimeNear` | `AssertTimeNear(tActual, tExpected, tTol : TIME; sCaseName : STRING(80)) : BOOL` | Unsigned-safe check: passes if `|tActual - tExpected| <= tTol`. |
+| `Skip` | `Skip(sCaseName : STRING(80))` | Increments `iSkipped` without incrementing `iTotal` or clearing `xAllPassed`. |
+| `GetResult` | `GetResult(sName : STRING(32)) : ST_TestSuiteResult` | Snapshots counters, `iSkipped`, and elapsed `udiDuration_Ms` into `ST_TestSuiteResult`. |
 
 ---
 
@@ -86,7 +97,8 @@ Output: `stSummary : ST_UnitTestSummary`.
 | Method | Signature | Description |
 | :--- | :--- | :--- |
 | `BeginRun` | `BeginRun()` | Resets summary counters before recording suites (preserves `iRunCount`). |
-| `RecordSuite` | `RecordSuite(sName : STRING(32); iTotal, iPassed, iFailed : INT; sFirstFail : STRING(100))` | Appends one suite result into the next slot. |
+| `RecordSuite` | `RecordSuite(sName : STRING(32); iTotal, iPassed, iFailed : INT; sFirstFail : STRING(100); udiDuration_Ms : UDINT := 0; iSkipped : INT := 0)` | Appends one suite result into the next slot. |
+| `RecordSuiteResult` | `RecordSuiteResult(stResult : ST_TestSuiteResult)` | Convenience overload accepting `ST_TestSuiteResult` directly (copies `iSkipped` and `udiDuration_Ms`). |
 | `FinishRun` | `FinishRun()` | Computes `xDone`, `xAllPassed`, `sStatusText`, `dwBannerColor`, and increments `iRunCount`. |
 
 ### `FB_AsyncTestStep`
@@ -110,7 +122,7 @@ Output: `stSummary : ST_UnitTestSummary`.
 | :--- | :--- | :--- |
 | `BeginRun` | `BeginRun(iPlannedSuites : INT)` | Initializes summary for `iPlannedSuites` scenario slots. |
 | `MarkRunning` | `MarkRunning(iSlot : INT; sName : STRING(32))` | Updates `sStatusText` and highlights slot `iSlot` while executing. |
-| `RecordSlot` | `RecordSlot(iSlot : INT; sName : STRING(32); iTotal, iPassed, iFailed : INT; sFirstFail : STRING(100))` | Writes a completed scenario's metrics into slot `iSlot`. |
+| `RecordSlot` | `RecordSlot(iSlot : INT; sName : STRING(32); iTotal, iPassed, iFailed : INT; sFirstFail : STRING(100); udiDuration_Ms : UDINT := 0; iSkipped : INT := 0)` | Writes a completed scenario's metrics into slot `iSlot` (auto-computes duration from `MarkRunning` when `udiDuration_Ms = 0`). |
 | `FinishRun` | `FinishRun()` | Finalizes banner color, status text, `xDone`, `xAllPassed`, and increments `iRunCount`. |
 
 ---
@@ -127,8 +139,8 @@ Outputs: `arLines : ARRAY[1..PlcUnitConfig.MAX_REPORT_LINES] OF STRING(255)`, `i
 | :--- | :--- | :--- |
 | `Clear` | `Clear()` | Resets `iLineCount := 0`, `sFormat := 'NONE'`, and clears `arLines`. |
 | `FormatTap` | `FormatTap(VAR_IN_OUT stSummary : ST_UnitTestSummary) : INT` | Formats summary into **TAP v13** text lines and returns line count. |
-| `FormatCsv` | `FormatCsv(VAR_IN_OUT stSummary : ST_UnitTestSummary) : INT` | Formats summary into **CSV** text lines (`index,suite,total,passed,failed,status`) and returns line count. |
+| `FormatCsv` | `FormatCsv(VAR_IN_OUT stSummary : ST_UnitTestSummary) : INT` | Formats summary into **CSV** text lines (`index,suite,total,passed,failed,skipped,duration_ms,status`) and returns line count. |
 
 ### Host/CI Exporter (`scripts/export_report.py`)
 
-Reads one or more `ST_UnitTestSummary` instances from a live PLC over MCP (or from `--from-json`) and writes standard **JUnit XML** (`.junit.xml`), **JSON** (`.json`), **Markdown** (`.md`), **TAP v13** (`.tap`), and **CSV** (`.csv`). Supports `--fail-on-error` for CI gates.
+Reads one or more `ST_UnitTestSummary` instances from a live PLC over **MCP** (`--backend mcp`, default, zero third-party deps) or **OPC UA** (`--backend opcua`, lazy `asyncua` with legacy `opcua` fallback), or from `--from-json` (`--backend json`). Writes standard **JUnit XML** (`.junit.xml` with real `time` & `skipped`), **HTML** (`.html`, self-contained interactive dashboard), **JSON** (`.json`), **Markdown** (`.md`), **TAP v13** (`.tap`), and **CSV** (`.csv`). Supports `--fail-on-error` for CI gates and falls back gracefully to `0` for `v2.2.0` PLCs.

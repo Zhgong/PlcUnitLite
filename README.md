@@ -3,7 +3,7 @@
 [English](README.md) | [中文文档](README.zh-CN.md)
 
 [![License: Custom (Anthropic Excluded)](https://img.shields.io/badge/License-Custom%20(Anthropic%20Excluded)-orange.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.2.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.2.0)
+[![Version](https://img.shields.io/badge/version-2.3.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0)
 [![CODESYS](https://img.shields.io/badge/CODESYS-V3.5%20SP20%2B%20%7C%20SP22-0052CC.svg)](https://www.codesys.com/)
 
 **Zero-third-party-dependency native IEC 61131-3 ST unit & multi-cycle async E2E test library for CODESYS V3.5**, featuring a built-in parameterized **WebVisu dashboard Frame (`Visu_PlcUnitPanel`, `1000×608 px`)**.
@@ -28,11 +28,11 @@
 | Feature | **PlcUnitLite** | CfUnit / coUnit |
 | :--- | :--- | :--- |
 | **Third-party / Sys deps** | **None** (only `Standard`) | Requires `CmpLog` / `SysFile` / `SysTime` etc. |
-| **Built-in WebVisu Dashboard** | **Yes** (`PlcUnit.Visu_PlcUnitPanel` `1000×608 px`) | No (IDE log / XML report) |
+| **Built-in WebVisu Dashboard** | **Yes** (`PlcUnit.Visu_PlcUnitPanel` `1000×608 px`, 16-suite pagination, `Only Failed`, timings) | No (IDE log / XML report) |
 | **Multi-cycle Async E2E** | **First-class** (`FB_AsyncTestStep` + `FB_AsyncTestRunner`) | Possible via `TEST_FINISHED()` state machines |
 | **Test Definition Style** | Composition (`FB_TestAssert` + `FB_TestRunner`) | OOP inheritance (`EXTENDS FB_TestSuite`) |
-| **xUnit / JUnit XML Export** | **Yes** (in-PLC TAP/CSV `FB_TestReportFormatter` + host CLI `scripts/export_report.py` for JUnit XML/JSON/MD) | **Built-in** (`SysFile`) |
-| **Array / `ANY` Assertions** | Focused core set (`BOOL`, `INT`, `DINT`, `LREAL`, `STRING`) | Extensive (arrays, `ANY`, buffers) |
+| **xUnit / JUnit XML Export** | **Yes** (in-PLC TAP/CSV + host CLI via **MCP / OPC UA** for JUnit XML with real timings, **HTML**, JSON, MD, TAP, CSV) | **Built-in** (`SysFile`) |
+| **Array / `ANY` Assertions** | Focused core set (`BOOL`, `INT`, `DINT`, `UDINT`, `DWORD`, `REAL`, `LREAL` near/range, `TIME`, `STRING`, `Skip`) | Extensive (arrays, `ANY`, buffers) |
 | **Library Size** | ~49 KB compiled (9 POUs) | Larger multi-module framework |
 
 See the full comparison and selection guide in [docs/vs-cfunit-counit.md](docs/vs-cfunit-counit.md).
@@ -54,11 +54,11 @@ Add the free GitHub Pages download server **once** in CODESYS IDE:
 
 ### Option B: Manual Release Download
 
-Download from [**GitHub Releases `v2.2.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.2.0):
+Download from [**GitHub Releases `v2.3.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0):
 
-- `PlcUnitLite-v2.2.0.compiled-library` — install via `Tools -> Library Repository -> Install...`
-- `PlcUnitLite-v2.2.0.library` — editable source library (for inspection or modification)
-- `PlcUnitLite_Example-v2.2.0.project` — runnable WebVisu QuickStart example (pure WebVisu, no TargetVisu required)
+- `PlcUnitLite-v2.3.0.compiled-library` — install via `Tools -> Library Repository -> Install...`
+- `PlcUnitLite-v2.3.0.library` — editable source library (for inspection or modification)
+- `PlcUnitLite_Example-v2.3.0.project` — runnable WebVisu QuickStart example (pure WebVisu, no TargetVisu required)
 
 ### Option C: Build from Source
 
@@ -86,7 +86,7 @@ IF xRunAll THEN
     xRunAll := FALSE;
     fbRunner.BeginRun();
     stRes := fbSuites.RunMathSuite();
-    fbRunner.RecordSuite(stRes.sName, stRes.iTotal, stRes.iPassed, stRes.iFailed, stRes.sFirstFail);
+    fbRunner.RecordSuiteResult(stRes);
     fbRunner.FinishRun();
     stSummary := fbRunner.stSummary;
 END_IF
@@ -121,7 +121,7 @@ Drop a **Frame** element (`1000×608 px`) referencing `PlcUnit.Visu_PlcUnitPanel
 | `xRunReq` | `VAR_IN_OUT` | `PRG_UnitTests.xRunAll` |
 | `sTitle` | `VAR_INPUT` | `'QuickStart - Sync Unit Tests (2 Suites)'` |
 
-### 4. Export Test Results (TAP v13 / CSV / JUnit XML / JSON / Markdown)
+### 4. Export Test Results (JUnit XML / HTML / JSON / Markdown / TAP v13 / CSV)
 
 In-PLC zero-dep formatter (`Standard` only, no `SysFile`):
 
@@ -130,12 +130,19 @@ iLines := fbReport.FormatTap(stSummary);   (* or fbReport.FormatCsv(stSummary) *
 (* Output stored in fbReport.arLines[1..iLines] *)
 ```
 
-Host / CI CLI exporter (generates JUnit XML, JSON, Markdown, TAP, CSV from a live PLC):
+Host / CI CLI exporter (generates JUnit XML with real timings, self-contained HTML dashboard, JSON, Markdown, TAP, CSV via **MCP** or **OPC UA**):
 
 ```powershell
+# Via CODESYS MCP plugin (zero third-party Python dependencies)
 python scripts\export_report.py --pipe codesys_mcp_pipe `
   --var-prefix PRG_UnitTests.stSummary,PRG_AsyncE2ETests.stSummary `
-  --output-dir reports --fail-on-error
+  --format all --output-dir reports --fail-on-error
+
+# Via OPC UA (no IDE plugin required; pip install asyncua)
+python scripts\export_report.py --backend opcua `
+  --opcua-url opc.tcp://127.0.0.1:4840 --opcua-ns 4 `
+  --var-prefix PRG_UnitTests.stSummary `
+  --format all --output-dir reports --fail-on-error
 ```
 
 ---

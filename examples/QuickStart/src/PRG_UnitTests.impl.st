@@ -3,10 +3,10 @@ IF xRunAll THEN
     fbRunner.BeginRun();
 
     stRes := fbSuites.RunMathSuite();
-    fbRunner.RecordSuite('Math Clamp [FC_Clamp]', stRes.iTotal, stRes.iPassed, stRes.iFailed, stRes.sFirstFail);
+    fbRunner.RecordSuiteResult(stRes);
 
     stRes := fbSuites.RunValveSuite();
-    fbRunner.RecordSuite('Valve Logic [FB_Valve]', stRes.iTotal, stRes.iPassed, stRes.iFailed, stRes.sFirstFail);
+    fbRunner.RecordSuiteResult(stRes);
 
     fbRunner.FinishRun();
     stSummary := fbRunner.stSummary;
