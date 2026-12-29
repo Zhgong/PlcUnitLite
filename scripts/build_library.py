@@ -38,9 +38,28 @@ def build_visu_plcunit_panel():
     # Summary Banner Card (0, 0, 1000, 108)
     c.append({"type": "rectangle", "x": 0, "y": 0, "width": 1000, "height": 108,
               "fill_color": "stSummary.dwBannerColor", "frame_color": "#64748B"})
-    c.append({"type": "textfield", "x": 14, "y": 6, "width": 480, "height": 22,
+    c.append({"type": "textfield", "x": 14, "y": 6, "width": 470, "height": 22,
               "text": "%s", "variable": "sTitle", "font_size": 9})
-    c.append({"type": "textfield", "x": 820, "y": 6, "width": 166, "height": 22,
+    c.append({"type": "textfield", "x": 492, "y": 6, "width": 144, "height": 22,
+              "text": "Time: %d ms", "variable": "stSummary.udiDuration_Ms", "font_size": 8})
+    c.append({"type": "button", "x": 644, "y": 5, "width": 104, "height": 24,
+              "text": "Only Failed", "action": "st_code",
+              "st_code": "xOnlyFailed := NOT xOnlyFailed;", "font_size": 8})
+    c.append({"type": "lamp", "x": 752, "y": 9, "width": 16, "height": 16,
+              "variable": "xOnlyFailed"})
+    c.append({"type": "button", "x": 776, "y": 5, "width": 34, "height": 24,
+              "text": "<", "action": "st_code",
+              "st_code": "iPage := 1; iOffset := 0;", "font_size": 8})
+    c.append({"type": "textfield", "x": 812, "y": 6, "width": 54, "height": 22,
+              "text": "P%d/2", "variable": "iPage", "font_size": 8})
+    c.append({"type": "button", "x": 868, "y": 5, "width": 34, "height": 24,
+              "text": ">", "action": "st_code",
+              "st_code": "IF stSummary.iSuiteCount > 8 THEN iPage := 2; iOffset := 8; END_IF", "font_size": 8})
+    # Single auto-hide mask for pagination controls when <= 8 suites
+    c.append({"type": "rectangle", "x": 774, "y": 4, "width": 130, "height": 26,
+              "fill_color": "stSummary.dwBannerColor", "frame_color": "stSummary.dwBannerColor",
+              "properties": {"State variables.Invisible": "stSummary.iSuiteCount > 8"}})
+    c.append({"type": "textfield", "x": 910, "y": 6, "width": 78, "height": 22,
               "text": "Suites: %d", "variable": "stSummary.iSuiteCount", "font_size": 8})
     c.append({"type": "button", "x": 14, "y": 30, "width": 212, "height": 42,
               "text": "Run All Unit Tests", "action": "st_code",
@@ -60,29 +79,33 @@ def build_visu_plcunit_panel():
     c.append({"type": "textfield", "x": 14, "y": 76, "width": 972, "height": 26,
               "text": "First Failure: %s", "variable": "stSummary.sFirstFail", "font_size": 9})
 
-    # 8 Adaptive Suite Cards (sy = 114 + (s - 1) * 62, h = 56)
+    # 8 Dynamic-Index Adaptive Suite Cards (sy = 114 + (s - 1) * 62, h = 56)
     for s in range(1, 9):
         sy = 114 + (s - 1) * 62
+        idx = "iOffset + %d" % s
         c.append({"type": "rectangle", "x": 0, "y": sy, "width": 1000, "height": 56,
                   "fill_color": "#F8FAFC", "frame_color": "#94A3B8"})
         c.append({"type": "rectangle", "x": 0, "y": sy, "width": 14, "height": 56,
-                  "fill_color": "stSummary.arSuiteColor[%d]" % s, "frame_color": "#475569"})
-        c.append({"type": "label", "x": 22, "y": sy + 14, "width": 34, "height": 28,
-                  "text": "#%d" % s, "font_size": 9})
-        c.append({"type": "textfield", "x": 60, "y": sy + 10, "width": 410, "height": 36,
-                  "text": "%s", "variable": "stSummary.arSuiteName[%d]" % s, "font_size": 10})
-        c.append({"type": "textfield", "x": 484, "y": sy + 10, "width": 144, "height": 36,
-                  "text": "Passed: %d", "variable": "stSummary.arSuitePassed[%d]" % s, "font_size": 9})
-        c.append({"type": "textfield", "x": 638, "y": sy + 10, "width": 136, "height": 36,
-                  "text": "Total: %d", "variable": "stSummary.arSuiteTotal[%d]" % s, "font_size": 9})
-        c.append({"type": "textfield", "x": 784, "y": sy + 10, "width": 136, "height": 36,
-                  "text": "Failed: %d", "variable": "stSummary.arSuiteFailed[%d]" % s, "font_size": 9})
+                  "fill_color": "stSummary.arSuiteColor[%s]" % idx, "frame_color": "#475569"})
+        c.append({"type": "textfield", "x": 20, "y": sy + 14, "width": 36, "height": 28,
+                  "text": "#%d", "variable": idx, "font_size": 9})
+        c.append({"type": "textfield", "x": 60, "y": sy + 10, "width": 356, "height": 36,
+                  "text": "%s", "variable": "stSummary.arSuiteName[%s]" % idx, "font_size": 10})
+        c.append({"type": "textfield", "x": 424, "y": sy + 10, "width": 124, "height": 36,
+                  "text": "Pass: %d", "variable": "stSummary.arSuitePassed[%s]" % idx, "font_size": 9})
+        c.append({"type": "textfield", "x": 556, "y": sy + 10, "width": 120, "height": 36,
+                  "text": "Total: %d", "variable": "stSummary.arSuiteTotal[%s]" % idx, "font_size": 9})
+        c.append({"type": "textfield", "x": 684, "y": sy + 10, "width": 120, "height": 36,
+                  "text": "Fail: %d", "variable": "stSummary.arSuiteFailed[%s]" % idx, "font_size": 9})
+        c.append({"type": "textfield", "x": 812, "y": sy + 10, "width": 124, "height": 36,
+                  "text": "%d ms", "variable": "stSummary.arSuiteDuration_Ms[%s]" % idx, "font_size": 9})
         c.append({"type": "lamp", "x": 950, "y": sy + 16, "width": 24, "height": 24,
-                  "variable": "stSummary.arSuitePass[%d]" % s})
-        # Adaptive hide mask (distinct Invisible expression per card)
+                  "variable": "stSummary.arSuitePass[%s]" % idx})
+        # Adaptive hide mask (distinct Invisible expression per card; also handles Only Failed filter)
+        inv_expr = "(stSummary.iSuiteCount >= (%s)) AND ((NOT xOnlyFailed) OR (NOT stSummary.arSuitePass[%s]))" % (idx, idx)
         c.append({"type": "rectangle", "x": 0, "y": sy, "width": 1000, "height": 56,
                   "fill_color": "#E2E8F0", "frame_color": "#E2E8F0",
-                  "properties": {"State variables.Invisible": "stSummary.iSuiteCount >= %d" % s}})
+                  "properties": {"State variables.Invisible": inv_expr}})
     return c
 
 
@@ -200,6 +223,11 @@ def main():
             "END_VAR\n"
             "VAR_INPUT\n"
             "    sTitle : STRING(40) := 'PLC Unit Tests';\n"
+            "END_VAR\n"
+            "VAR\n"
+            "    iPage : INT := 1;\n"
+            "    iOffset : INT := 0;\n"
+            "    xOnlyFailed : BOOL := FALSE;\n"
             "END_VAR"
         )
         ctrls = build_visu_plcunit_panel()
