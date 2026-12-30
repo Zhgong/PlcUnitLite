@@ -129,6 +129,76 @@ def main():
     c = CodesysMcpClient(pipe=args.pipe)
     try:
         print("=== [1/6] Create PlcUnitLite.library v%s on pipe=%s ===" % (version, args.pipe), flush=True)
+        lib_description = (
+            "PlcUnitLite\n"
+            "===========\n"
+            "\n"
+            "Zero-third-party-dependency native IEC 61131-3 ST **synchronous unit** and "
+            "**multi-cycle asynchronous E2E** test library for CODESYS V3.5, featuring a "
+            "built-in parameterized **WebVisu dashboard Frame** (``Visu_PlcUnitPanel``, 1000x608 px).\n"
+            "\n"
+            "Key Features\n"
+            "------------\n"
+            "\n"
+            "- **Zero External Dependencies**: Uses only system ``Standard`` (no ``CmpLog``, no ``SysFile``).\n"
+            "- **Compact Footprint**: 9 POUs (~49 KB compiled) under namespace ``PlcUnit``.\n"
+            "- **Assertions & Skip**: ``BOOL``, ``INT``, ``DINT``, ``UDINT``, ``DWORD``, ``REAL``, "
+            "``LREAL`` (near / range), ``TIME`` (near), ``STRING``, and ``Skip()``.\n"
+            "- **Multi-Cycle Async E2E**: ``FB_AsyncTestStep`` + ``FB_AsyncTestRunner`` sharing "
+            "``ST_UnitTestSummary`` with automatic millisecond timing.\n"
+            "- **Built-in WebVisu Dashboard**: ``PlcUnit.Visu_PlcUnitPanel`` with 16-suite pagination, "
+            "``Only Failed`` filter, and per-suite timing.\n"
+            "- **Report Export**: In-PLC ``FB_TestReportFormatter`` (TAP v13 / CSV) and host CLI "
+            "``export_report.py`` (JUnit XML, HTML5 dashboard, JSON, Markdown, TAP, CSV via MCP or OPC UA).\n"
+            "\n"
+            "Quick Start (Sync Unit Test)\n"
+            "----------------------------\n"
+            "\n"
+            ".. code-block:: none\n"
+            "\n"
+            "    fbAssert.Reset();\n"
+            "    fbAssert.AssertLrealNear(FC_Clamp(142.0, 0.0, 100.0), 100.0, 1E-6, 'High clamp');\n"
+            "    fbAssert.AssertTrue(FC_Clamp(50.0, 0.0, 100.0) = 50.0, 'Mid passthrough');\n"
+            "    stRes := fbAssert.GetResult('Math Clamp');\n"
+            "\n"
+            "    fbRunner.BeginRun();\n"
+            "    fbRunner.RecordSuiteResult(stRes);\n"
+            "    fbRunner.FinishRun();\n"
+            "    stSummary := fbRunner.stSummary;\n"
+            "\n"
+            "Quick Start (Multi-Cycle Async E2E)\n"
+            "-----------------------------------\n"
+            "\n"
+            "``FB_AsyncTestStep.Begin()`` starts at ``iStep := 1`` (1-indexed).\n"
+            "\n"
+            ".. code-block:: none\n"
+            "\n"
+            "    CASE fbStep.iStep OF\n"
+            "        1:\n"
+            "            xOpenCmd := TRUE;\n"
+            "            fbStep.WaitUntil(fbValve.xOpened, 2000, 20, 'Valve opened');\n"
+            "        2:\n"
+            "            fbStep.Delay(200, 20);\n"
+            "        3:\n"
+            "            fbStep.AssertNow(fbValve.rPosition_Pct >= 99.9, 'Position >= 99.9%');\n"
+            "            IF fbStep.eState = PlcUnit.E_AsyncTestState.RUNNING THEN\n"
+            "                fbStep.FinishPass();\n"
+            "            END_IF\n"
+            "    END_CASE\n"
+            "\n"
+            "Visu_PlcUnitPanel Frame Bindings\n"
+            "--------------------------------\n"
+            "\n"
+            "- ``stSummary`` (``VAR_IN_OUT ST_UnitTestSummary``): Bind to runner summary.\n"
+            "- ``xRunReq`` (``VAR_IN_OUT BOOL``): Pulse set TRUE by the Run All button.\n"
+            "- ``sTitle`` (``VAR_INPUT STRING(40)``): Dashboard header title.\n"
+            "\n"
+            "Online Install & Links\n"
+            "----------------------\n"
+            "\n"
+            "- CODESYS Library Download URL: ``https://justdong.net/PlcUnitLite/CODESYSLibs/``\n"
+            "- Repository: https://github.com/Zhgong/PlcUnitLite\n"
+        )
         cr = check_ok(c.call("create_library_project", {
             "path": lib_path,
             "company": "Zhgong",
@@ -136,7 +206,12 @@ def main():
             "version": version,
             "default_namespace": "PlcUnit",
             "author": "Zhgong",
-            "description": "Zero-third-party-dependency native IEC 61131-3 ST sync unit & multi-cycle async E2E test framework with Visu_PlcUnitPanel Frame.",
+            "description": lib_description,
+            "properties": {
+                "DocFormat": "reStructuredText",
+                "Placeholder": "PlcUnitLite",
+                "IsEndUserLibrary": True,
+            },
             "template": "empty",
             "close_existing": True,
         }), "create_library_project")
@@ -218,10 +293,13 @@ def main():
         print("=== [4/6] Create reusable Visu_PlcUnitPanel Frame (1000x608) ===", flush=True)
         iface_decl = (
             "VAR_IN_OUT\n"
+            "    (* Aggregated unit or async E2E test summary displayed by the panel. *)\n"
             "    stSummary : ST_UnitTestSummary;\n"
+            "    (* Set TRUE when the operator clicks 'Run All Unit Tests'. *)\n"
             "    xRunReq : BOOL;\n"
             "END_VAR\n"
             "VAR_INPUT\n"
+            "    (* Header title displayed at the top-left of the dashboard banner. *)\n"
             "    sTitle : STRING(40) := 'PLC Unit Tests';\n"
             "END_VAR\n"
             "VAR\n"

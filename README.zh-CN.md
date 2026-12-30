@@ -3,7 +3,7 @@
 [English](README.md) | [中文文档](README.zh-CN.md)
 
 [![License: Custom (Anthropic Excluded)](https://img.shields.io/badge/License-Custom%20(Anthropic%20Excluded)-orange.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.3.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0)
+[![Version](https://img.shields.io/badge/version-2.3.1-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.1)
 [![CODESYS](https://img.shields.io/badge/CODESYS-V3.5%20SP20%2B%20%7C%20SP22-0052CC.svg)](https://www.codesys.com/)
 
 面向 CODESYS V3.5 的**零第三方依赖**原生 IEC 61131-3 ST 单元测试与多周期异步 E2E 测试库，内置参数化 **WebVisu 可视化面板（`Visu_PlcUnitPanel`, `1000×608 px`）**。
@@ -54,11 +54,11 @@
 
 ### 方式二：从 GitHub Release 手动下载
 
-前往 [**GitHub Releases `v2.3.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0) 下载：
+前往 [**GitHub Releases `v2.3.1`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.1) 下载：
 
-- `PlcUnitLite-v2.3.0.compiled-library` — 通过 `Tools -> Library Repository -> Install...` 安装
-- `PlcUnitLite-v2.3.0.library` — 可编辑源码库
-- `PlcUnitLite_Example-v2.3.0.project` — 可直接运行的 QuickStart 示例工程（纯 WebVisu，无 TargetVisu）
+- `PlcUnitLite-v2.3.1.compiled-library` — 通过 `Tools -> Library Repository -> Install...` 安装
+- `PlcUnitLite-v2.3.1.library` — 可编辑源码库
+- `PlcUnitLite_Example-v2.3.0.project` — 可直接运行的 QuickStart 示例工程（见 [`v2.3.0`](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0)；纯 WebVisu，无 TargetVisu）
 
 ### 方式三：从源码构建
 

@@ -3,7 +3,7 @@
 [English](README.md) | [中文文档](README.zh-CN.md)
 
 [![License: Custom (Anthropic Excluded)](https://img.shields.io/badge/License-Custom%20(Anthropic%20Excluded)-orange.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.3.0-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0)
+[![Version](https://img.shields.io/badge/version-2.3.1-green.svg)](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.1)
 [![CODESYS](https://img.shields.io/badge/CODESYS-V3.5%20SP20%2B%20%7C%20SP22-0052CC.svg)](https://www.codesys.com/)
 
 **Zero-third-party-dependency native IEC 61131-3 ST unit & multi-cycle async E2E test library for CODESYS V3.5**, featuring a built-in parameterized **WebVisu dashboard Frame (`Visu_PlcUnitPanel`, `1000×608 px`)**.
@@ -54,11 +54,11 @@ Add the free GitHub Pages download server **once** in CODESYS IDE:
 
 ### Option B: Manual Release Download
 
-Download from [**GitHub Releases `v2.3.0`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0):
+Download from [**GitHub Releases `v2.3.1`**](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.1):
 
-- `PlcUnitLite-v2.3.0.compiled-library` — install via `Tools -> Library Repository -> Install...`
-- `PlcUnitLite-v2.3.0.library` — editable source library (for inspection or modification)
-- `PlcUnitLite_Example-v2.3.0.project` — runnable WebVisu QuickStart example (pure WebVisu, no TargetVisu required)
+- `PlcUnitLite-v2.3.1.compiled-library` — install via `Tools -> Library Repository -> Install...`
+- `PlcUnitLite-v2.3.1.library` — editable source library (for inspection or modification)
+- `PlcUnitLite_Example-v2.3.0.project` — runnable WebVisu QuickStart example (available in [`v2.3.0`](https://github.com/Zhgong/PlcUnitLite/releases/tag/v2.3.0); pure WebVisu, no TargetVisu required)
 
 ### Option C: Build from Source
 

@@ -5,6 +5,14 @@ All notable changes to **PlcUnitLite** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.1] - 2026-12-30
+
+### Added
+- **Full CODESYS Library Manager reStructuredText documentation (`#11`)**:
+  - Set `Project Information -> Properties`: `DocFormat = reStructuredText`, `Placeholder = PlcUnitLite`, and `IsEndUserLibrary = TRUE` automatically via `scripts/build_library.py` (powered by `set_project_info` / `create_library_project` `properties` support).
+  - Upgraded the library `Overview` `Description` to structured reStructuredText (key features, sync unit & multi-cycle async E2E Quick Start snippets, `Visu_PlcUnitPanel` Frame binding reference, online download server URL, and repository link).
+  - Added CODESYS LibDoc reStructuredText comments to all **9 POUs** (`PlcUnitConfig`, `E_AsyncTestState`, `ST_TestSuiteResult`, `ST_UnitTestSummary`, `FB_TestAssert`, `FB_TestRunner`, `FB_AsyncTestStep`, `FB_AsyncTestRunner`, `FB_TestReportFormatter`), all **31 Methods**, their `VAR_INPUT` / `VAR_OUTPUT` / `VAR_IN_OUT` / struct fields / enum values, and `Visu_PlcUnitPanel` Frame parameters.
+
 ## [2.3.0] - 2026-12-29
 
 ### Added
