@@ -918,12 +918,14 @@ def pack_lmd(source_dir, lmd_path):
 
 
 def install_libdoc(source_dir, libdoc_root, version):
-    """Copy generated LibDoc into <libdoc_root>/<Company>/<Title>/<Version>/Default/."""
-    target = os.path.join(libdoc_root, COMPANY, TITLE, version, "Default")
-    if os.path.isdir(target):
-        shutil.rmtree(target)
-    shutil.copytree(source_dir, target)
-    return target
+    """Copy generated LibDoc into <libdoc_root>/<Company>/<Title>/<Version>/{Default,en}/."""
+    base = os.path.join(libdoc_root, COMPANY, TITLE, version)
+    for culture in ("Default", "en"):
+        target = os.path.join(base, culture)
+        if os.path.isdir(target):
+            shutil.rmtree(target)
+        shutil.copytree(source_dir, target)
+    return os.path.join(base, "Default")
 
 
 def main(argv=None):

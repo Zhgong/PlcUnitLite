@@ -115,9 +115,10 @@ class TestGenerateLibDoc(unittest.TestCase):
                 "--install",
             ])
             self.assertEqual(rc, 0)
-            installed = os.path.join(libdoc_root, "Zhgong", "PlcUnitLite", "2.3.1.0", "Default")
-            self.assertTrue(os.path.isfile(os.path.join(installed, "manifest.json")))
-            self.assertTrue(os.path.isfile(os.path.join(installed, "index.html")))
+            for culture in ("Default", "en"):
+                installed = os.path.join(libdoc_root, "Zhgong", "PlcUnitLite", "2.3.1.0", culture)
+                self.assertTrue(os.path.isfile(os.path.join(installed, "manifest.json")))
+                self.assertTrue(os.path.isfile(os.path.join(installed, "index.html")))
 
 
 if __name__ == "__main__":
