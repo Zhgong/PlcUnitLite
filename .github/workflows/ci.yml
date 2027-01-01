@@ -95,30 +95,5 @@ jobs:
           name: plcunit-smoke-reports
           path: reports/
 
-      - name: Check VERSION and relative Markdown links
-        run: |
-          python - <<'PY'
-          import glob, os, re
-
-          version = open("VERSION", encoding="utf-8").read().strip()
-          assert re.match(r"^\d+\.\d+\.\d+$", version), f"Invalid VERSION format: {version!r}"
-
-          md_files = ["README.md", "README.zh-CN.md"] + sorted(glob.glob("docs/*.md"))
-          link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
-          broken = []
-          for md in md_files:
-              text = open(md, encoding="utf-8").read()
-              base = os.path.dirname(os.path.abspath(md))
-              for raw in link_re.findall(text):
-                  target = raw.strip().split()[0]
-                  if target.startswith(("http://", "https://", "mailto:", "#")):
-                      continue
-                  path_part = target.split("#", 1)[0]
-                  if not path_part:
-                      continue
-                  resolved = os.path.normpath(os.path.join(base, path_part))
-                  if not os.path.exists(resolved):
-                      broken.append((md, target))
-          assert not broken, f"Broken relative Markdown links: {broken}"
-          print(f"VERSION={version} valid; checked {len(md_files)} markdown files with 0 broken links.")
-          PY
+      - name: Check repository metadata, links, and ST hygiene
+        run: python scripts/check_repo.py
