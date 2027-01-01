@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ST_UnitTestSummary (STRUCT) &mdash; PlcUnitLite V2.3.2.0</title>
+  <link rel="stylesheet" href="../_static/libdoc.css" type="text/css" />
+</head>
+<body>
+  <div class="document">
+    <div class="breadcrumb"><a href="../index.html">PlcUnitLite</a> &raquo; <a href="fld-01_types.html">01_Types</a> &raquo; ST_UnitTestSummary</div>
+    <span id="st_unittestsummary"></span>
+    <h1>ST_UnitTestSummary <span class="badge">STRUCT</span></h1>
+<h2>Description</h2>
+<p>Aggregated test run summary shared between runners, FB_TestReportFormatter, Visu_PlcUnitPanel, and host exporters.</p>
+<h2>Struct Fields</h2>
+<table class="docutils"><thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>xDone</code></td><td><code>BOOL</code></td><td><code></code></td><td>TRUE after FinishRun() completes the current run.</td></tr>
+<tr><td><code>xAllPassed</code></td><td><code>BOOL</code></td><td><code></code></td><td>TRUE when xDone is TRUE and iFailed = 0 across all suites.</td></tr>
+<tr><td><code>iRunCount</code></td><td><code>INT</code></td><td><code></code></td><td>Monotonically incremented run counter.</td></tr>
+<tr><td><code>iTotal</code></td><td><code>INT</code></td><td><code></code></td><td>Total number of executed assertions across all suites (excluding skips).</td></tr>
+<tr><td><code>iPassed</code></td><td><code>INT</code></td><td><code></code></td><td>Total number of passed assertions across all suites.</td></tr>
+<tr><td><code>iFailed</code></td><td><code>INT</code></td><td><code></code></td><td>Total number of failed assertions across all suites.</td></tr>
+<tr><td><code>iSuiteCount</code></td><td><code>INT</code></td><td><code></code></td><td>Number of populated suite/scenario slots (1..PlcUnitConfig.MAX_SUITES).</td></tr>
+<tr><td><code>sStatusText</code></td><td><code>STRING(40)</code></td><td><code>&#x27;NOT RUN&#x27;</code></td><td>Short human-readable banner text (e.g. &#x27;ALL 12 / 12 PASSED&#x27;).</td></tr>
+<tr><td><code>sFirstFail</code></td><td><code>STRING(100)</code></td><td><code>&#x27;NONE&#x27;</code></td><td>First failure encountered across all suites, or &#x27;NONE&#x27;.</td></tr>
+<tr><td><code>dwBannerColor</code></td><td><code>DWORD</code></td><td><code>16#FFDBEAFE</code></td><td>ARGB banner background color for Visu_PlcUnitPanel.</td></tr>
+<tr><td><code>arSuiteName</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF STRING(32)</code></td><td><code></code></td><td>Display name for each suite/scenario slot.</td></tr>
+<tr><td><code>arSuiteTotal</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT</code></td><td><code></code></td><td>Executed assertion count for each suite/scenario slot.</td></tr>
+<tr><td><code>arSuitePassed</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT</code></td><td><code></code></td><td>Passed assertion count for each suite/scenario slot.</td></tr>
+<tr><td><code>arSuiteFailed</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT</code></td><td><code></code></td><td>Failed assertion count for each suite/scenario slot.</td></tr>
+<tr><td><code>arSuitePass</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF BOOL</code></td><td><code></code></td><td>TRUE when the suite/scenario slot passed with zero failures.</td></tr>
+<tr><td><code>arSuiteColor</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF DWORD</code></td><td><code></code></td><td>ARGB accent stripe color for each suite card in Visu_PlcUnitPanel.</td></tr>
+<tr><td><code>iSkipped</code></td><td><code>INT</code></td><td><code>0</code></td><td>Total number of skipped test cases across all suites.</td></tr>
+<tr><td><code>udiDuration_Ms</code></td><td><code>UDINT</code></td><td><code>0</code></td><td>Total elapsed run duration in milliseconds.</td></tr>
+<tr><td><code>arSuiteSkipped</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT</code></td><td><code></code></td><td>Skipped test case count for each suite/scenario slot.</td></tr>
+<tr><td><code>arSuiteDuration_Ms</code></td><td><code>ARRAY[1..PlcUnitConfig.MAX_SUITES] OF UDINT</code></td><td><code></code></td><td>Elapsed execution duration in milliseconds for each suite/scenario slot.</td></tr>
+</tbody></table>
+<h2>Declaration</h2>
+<pre>(* Aggregated test run summary shared between runners, FB_TestReportFormatter, Visu_PlcUnitPanel, and host exporters. *)
+TYPE ST_UnitTestSummary :
+STRUCT
+    (* TRUE after FinishRun() completes the current run. *)
+    xDone              : BOOL;
+    (* TRUE when xDone is TRUE and iFailed = 0 across all suites. *)
+    xAllPassed         : BOOL;
+    (* Monotonically incremented run counter. *)
+    iRunCount          : INT;
+    (* Total number of executed assertions across all suites (excluding skips). *)
+    iTotal             : INT;
+    (* Total number of passed assertions across all suites. *)
+    iPassed            : INT;
+    (* Total number of failed assertions across all suites. *)
+    iFailed            : INT;
+    (* Number of populated suite/scenario slots (1..PlcUnitConfig.MAX_SUITES). *)
+    iSuiteCount        : INT;
+    (* Short human-readable banner text (e.g. &#x27;ALL 12 / 12 PASSED&#x27;). *)
+    sStatusText        : STRING(40) := &#x27;NOT RUN&#x27;;
+    (* First failure encountered across all suites, or &#x27;NONE&#x27;. *)
+    sFirstFail         : STRING(100) := &#x27;NONE&#x27;;
+    (* ARGB banner background color for Visu_PlcUnitPanel. *)
+    dwBannerColor      : DWORD := 16#FFDBEAFE;
+    (* Display name for each suite/scenario slot. *)
+    arSuiteName        : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF STRING(32);
+    (* Executed assertion count for each suite/scenario slot. *)
+    arSuiteTotal       : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT;
+    (* Passed assertion count for each suite/scenario slot. *)
+    arSuitePassed      : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT;
+    (* Failed assertion count for each suite/scenario slot. *)
+    arSuiteFailed      : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT;
+    (* TRUE when the suite/scenario slot passed with zero failures. *)
+    arSuitePass        : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF BOOL;
+    (* ARGB accent stripe color for each suite card in Visu_PlcUnitPanel. *)
+    arSuiteColor       : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF DWORD;
+    (* Total number of skipped test cases across all suites. *)
+    iSkipped           : INT := 0;
+    (* Total elapsed run duration in milliseconds. *)
+    udiDuration_Ms     : UDINT := 0;
+    (* Skipped test case count for each suite/scenario slot. *)
+    arSuiteSkipped     : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF INT;
+    (* Elapsed execution duration in milliseconds for each suite/scenario slot. *)
+    arSuiteDuration_Ms : ARRAY[1..PlcUnitConfig.MAX_SUITES] OF UDINT;
+END_STRUCT
+END_TYPE</pre>
+
+    <div class="footer">PlcUnitLite 2.3.2.0 (Zhgong) &middot; Generated by scripts/generate_libdoc.py</div>
+  </div>
+</body>
+</html>

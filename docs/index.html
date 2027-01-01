@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PlcUnitLite Library Documentation &mdash; PlcUnitLite V2.3.2.0</title>
+  <link rel="stylesheet" href="_static/libdoc.css" type="text/css" />
+</head>
+<body>
+  <div class="document">
+    <div class="breadcrumb">Overview</div>
+    <span id="index"></span>
+    <h1>PlcUnitLite Library Documentation</h1>
+<table class="docutils field-list">
+<tbody>
+<tr><th>Company:</th><td>Zhgong</td></tr>
+<tr><th>Title:</th><td>PlcUnitLite</td></tr>
+<tr><th>Version:</th><td>2.3.2.0</td></tr>
+<tr><th>Categories:</th><td>Intern|Testing</td></tr>
+<tr><th>Author:</th><td>Zhgong</td></tr>
+<tr><th>Namespace:</th><td><code>PlcUnit</code></td></tr>
+<tr><th>Placeholder:</th><td><code>PlcUnitLite</code></td></tr>
+</tbody>
+</table>
+<h2>Description</h2>
+<p>Zero-third-party-dependency native IEC 61131-3 ST <strong>synchronous unit</strong> and <strong>multi-cycle asynchronous E2E</strong> test library for CODESYS V3.5, featuring a built-in parameterized <strong>WebVisu dashboard Frame</strong> (<code>Visu_PlcUnitPanel</code>, 1000x608 px). Uses only system <code>Standard</code> (no <code>CmpLog</code>, no <code>SysFile</code>).</p>
+<h2>Quick Links</h2>
+<ul>
+  <li><a href="info.html">File and Project Information</a></li>
+  <li>Download Server: <code>https://justdong.net/PlcUnitLite/CODESYSLibs/</code></li>
+  <li>Repository: <a href="https://github.com/Zhgong/PlcUnitLite">https://github.com/Zhgong/PlcUnitLite</a></li>
+</ul>
+<h2>Contents</h2>
+<ul>
+<li><a href="01_types/fld-01_types.html"><code>01_Types</code></a><ul>
+<li><a href="01_types/plcunitconfig.html"><code>PlcUnitConfig</code> (GVL)</a>
+</li>
+<li><a href="01_types/e_asyncteststate.html"><code>E_AsyncTestState</code> (ENUM)</a>
+</li>
+<li><a href="01_types/st_testsuiteresult.html"><code>ST_TestSuiteResult</code> (STRUCT)</a>
+</li>
+<li><a href="01_types/st_unittestsummary.html"><code>ST_UnitTestSummary</code> (STRUCT)</a>
+</li>
+</ul></li>
+<li><a href="02_assert/fld-02_assert.html"><code>02_Assert</code></a><ul>
+<li><a href="02_assert/fb_testassert.html"><code>FB_TestAssert</code> (FB)</a>
+<ul>
+<li><a href="02_assert/fb_testassert/assertdinteq.html"><code>FB_TestAssert.AssertDintEq</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertdwordeq.html"><code>FB_TestAssert.AssertDwordEq</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertfalse.html"><code>FB_TestAssert.AssertFalse</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertinteq.html"><code>FB_TestAssert.AssertIntEq</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertlrealinrange.html"><code>FB_TestAssert.AssertLrealInRange</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertlrealnear.html"><code>FB_TestAssert.AssertLrealNear</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertrealnear.html"><code>FB_TestAssert.AssertRealNear</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertstringeq.html"><code>FB_TestAssert.AssertStringEq</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/asserttimenear.html"><code>FB_TestAssert.AssertTimeNear</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/asserttrue.html"><code>FB_TestAssert.AssertTrue</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/assertudinteq.html"><code>FB_TestAssert.AssertUdintEq</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/getresult.html"><code>FB_TestAssert.GetResult</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/reset.html"><code>FB_TestAssert.Reset</code> (METH)</a></li>
+<li><a href="02_assert/fb_testassert/skip.html"><code>FB_TestAssert.Skip</code> (METH)</a></li>
+</ul>
+</li>
+</ul></li>
+<li><a href="03_runner/fld-03_runner.html"><code>03_Runner</code></a><ul>
+<li><a href="03_runner/fb_testrunner.html"><code>FB_TestRunner</code> (FB)</a>
+<ul>
+<li><a href="03_runner/fb_testrunner/beginrun.html"><code>FB_TestRunner.BeginRun</code> (METH)</a></li>
+<li><a href="03_runner/fb_testrunner/finishrun.html"><code>FB_TestRunner.FinishRun</code> (METH)</a></li>
+<li><a href="03_runner/fb_testrunner/recordsuite.html"><code>FB_TestRunner.RecordSuite</code> (METH)</a></li>
+<li><a href="03_runner/fb_testrunner/recordsuiteresult.html"><code>FB_TestRunner.RecordSuiteResult</code> (METH)</a></li>
+</ul>
+</li>
+<li><a href="03_runner/fb_asyncteststep.html"><code>FB_AsyncTestStep</code> (FB)</a>
+<ul>
+<li><a href="03_runner/fb_asyncteststep/abort.html"><code>FB_AsyncTestStep.Abort</code> (METH)</a></li>
+<li><a href="03_runner/fb_asyncteststep/assertnow.html"><code>FB_AsyncTestStep.AssertNow</code> (METH)</a></li>
+<li><a href="03_runner/fb_asyncteststep/begin.html"><code>FB_AsyncTestStep.Begin</code> (METH)</a></li>
+<li><a href="03_runner/fb_asyncteststep/delay.html"><code>FB_AsyncTestStep.Delay</code> (METH)</a></li>
+<li><a href="03_runner/fb_asyncteststep/finishpass.html"><code>FB_AsyncTestStep.FinishPass</code> (METH)</a></li>
+<li><a href="03_runner/fb_asyncteststep/waituntil.html"><code>FB_AsyncTestStep.WaitUntil</code> (METH)</a></li>
+</ul>
+</li>
+<li><a href="03_runner/fb_asynctestrunner.html"><code>FB_AsyncTestRunner</code> (FB)</a>
+<ul>
+<li><a href="03_runner/fb_asynctestrunner/beginrun.html"><code>FB_AsyncTestRunner.BeginRun</code> (METH)</a></li>
+<li><a href="03_runner/fb_asynctestrunner/finishrun.html"><code>FB_AsyncTestRunner.FinishRun</code> (METH)</a></li>
+<li><a href="03_runner/fb_asynctestrunner/markrunning.html"><code>FB_AsyncTestRunner.MarkRunning</code> (METH)</a></li>
+<li><a href="03_runner/fb_asynctestrunner/recordslot.html"><code>FB_AsyncTestRunner.RecordSlot</code> (METH)</a></li>
+</ul>
+</li>
+</ul></li>
+<li><a href="04_export/fld-04_export.html"><code>04_Export</code></a><ul>
+<li><a href="04_export/fb_testreportformatter.html"><code>FB_TestReportFormatter</code> (FB)</a>
+<ul>
+<li><a href="04_export/fb_testreportformatter/clear.html"><code>FB_TestReportFormatter.Clear</code> (METH)</a></li>
+<li><a href="04_export/fb_testreportformatter/formatcsv.html"><code>FB_TestReportFormatter.FormatCsv</code> (METH)</a></li>
+<li><a href="04_export/fb_testreportformatter/formattap.html"><code>FB_TestReportFormatter.FormatTap</code> (METH)</a></li>
+</ul>
+</li>
+</ul></li>
+<li><a href="visu_plcunitpanel.html"><code>Visu_PlcUnitPanel</code> (VISU)</a></li>
+</ul>
+
+    <div class="footer">PlcUnitLite 2.3.2.0 (Zhgong) &middot; Generated by scripts/generate_libdoc.py</div>
+  </div>
+</body>
+</html>
