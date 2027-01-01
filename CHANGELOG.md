@@ -5,6 +5,19 @@ All notable changes to **PlcUnitLite** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.2] - 2027-01-01
+
+### Added
+- **Zero-dependency CODESYS `LibDoc` HTML generator (`#12`)**:
+  - Added `scripts/generate_libdoc.py` (Python stdlib only) parsing all **9 POUs**, **31 Methods**, **4 folders**, and `Visu_PlcUnitPanel` Frame parameters into CODESYS-compatible `manifest.json` (schema `0.0.0.6`), `index.html`, `info.html`, per-element HTML pages, and self-contained `_static/libdoc.css`.
+  - Supports `--install` (installs both `Default/` and `en/` culture folders matching CODESYS Library Manager conventions) and `--lmd` (packages an offline `doc.lmd` ZIP archive).
+  - Verified live rendering of `Overview` and POU/Method documentation pages in CODESYS V3.5 SP22 Patch 2 Library Manager (`DocFormat = reStructuredText` required).
+  - Published browsable online API documentation to `https://justdong.net/PlcUnitLite/docs/`.
+  - Added offline unit tests in `tests/test_generate_libdoc.py`.
+- **Repository hygiene checker & CI hardening (`#17`)**:
+  - Added `scripts/check_repo.py` verifying `VERSION` / `CHANGELOG.md` / README badge consistency, relative Markdown links, `src/` UTF-8 encoding, `*.decl.st` / `*.impl.st` pairing, leading `(* ... *)` LibDoc comments, and forbidding hardcoded absolute paths.
+  - Added unit tests in `tests/test_check_repo.py` and wired `python scripts/check_repo.py` into `.github/workflows/ci.yml`.
+
 ## [2.3.1] - 2026-12-30
 
 ### Added
