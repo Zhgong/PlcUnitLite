@@ -6,6 +6,7 @@ VAR
     iScenario    : INT := 0;
     fbValve      : FB_ValveController;
     fbStep       : PlcUnit.FB_AsyncTestStep;
+    fbHoldProbe  : PlcUnit.FB_AsyncTestStep;
     fbRunner     : PlcUnit.FB_AsyncTestRunner;
     stSummary    : PlcUnit.ST_UnitTestSummary;
     xOpenCmd     : BOOL := FALSE;

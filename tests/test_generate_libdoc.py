@@ -20,7 +20,7 @@ class TestGenerateLibDoc(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             res = generate_libdoc.generate_libdoc(REPO_ROOT, tmp)
             self.assertEqual(res["pou_count"], 9)
-            self.assertEqual(res["method_count"], 31)
+            self.assertEqual(res["method_count"], 37)
 
             manifest_path = os.path.join(tmp, "manifest.json")
             self.assertTrue(os.path.isfile(manifest_path))
@@ -39,7 +39,9 @@ class TestGenerateLibDoc(unittest.TestCase):
             for key in ("index", "info", "visu_plcunitpanel", "fb_testassert", "fb_testrunner",
                         "fb_asyncteststep", "fb_asynctestrunner", "fb_testreportformatter",
                         "plcunitconfig", "e_asyncteststate", "st_testsuiteresult", "st_unittestsummary",
-                        "fb_testassert.assertlrealnear", "fb_asyncteststep.waituntil"):
+                        "fb_testassert.assertlrealnear", "fb_testassert.assertbyteeq",
+                        "fb_testassert.assertstringcontains", "fb_asyncteststep.waituntil",
+                        "fb_asyncteststep.asserthold"):
                 self.assertIn(key, std_label, msg="Missing std:label key: %s" % key)
 
             # Verify every referenced HTML file exists and is non-empty HTML

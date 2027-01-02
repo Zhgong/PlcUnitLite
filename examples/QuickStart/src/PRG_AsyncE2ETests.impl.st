@@ -20,7 +20,7 @@ IF xActive THEN
                     xCloseCmd := FALSE;
                     fbStep.WaitUntil(fbValve.xOpened, 2000, 20, 'Valve opened');
                 2:
-                    fbStep.Delay(200, 20);
+                    fbStep.AssertHold(fbValve.xOpened AND (NOT fbValve.xFault), 200, 20, 'Valve held open without fault');
                 3:
                     fbStep.AssertNow(fbValve.rPosition_Pct >= 99.9, 'Position >= 99.9%');
                     IF fbStep.eState = PlcUnit.E_AsyncTestState.RUNNING THEN
@@ -53,7 +53,13 @@ IF xActive THEN
                     xResetFault := TRUE;
                     fbStep.WaitUntil(NOT fbValve.xFault, 500, 20, 'Fault cleared');
                 4:
-                    fbStep.FinishPass();
+                    fbHoldProbe.Begin();
+                    fbHoldProbe.AssertHold(TRUE, 100, 20, 'Transient drop');
+                    fbHoldProbe.AssertHold(FALSE, 100, 20, 'Transient drop');
+                    fbStep.AssertNow((fbHoldProbe.eState = PlcUnit.E_AsyncTestState.FAILED) AND (fbHoldProbe.iFailed = 1), 'AssertHold detects mid-window drop');
+                    IF fbStep.eState = PlcUnit.E_AsyncTestState.RUNNING THEN
+                        fbStep.FinishPass();
+                    END_IF
             END_CASE
 
             IF fbStep.eState <> PlcUnit.E_AsyncTestState.RUNNING THEN

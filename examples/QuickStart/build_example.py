@@ -14,6 +14,15 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
 from mcp_client import CodesysMcpClient, check_ok
 
 
+def read_version():
+    with open(os.path.join(REPO_ROOT, "VERSION"), "r", encoding="utf-8") as f:
+        ver = f.read().strip()
+    parts = ver.split(".")
+    if len(parts) == 3:
+        ver = ver + ".0"
+    return ver
+
+
 def read_text(*parts):
     with open(os.path.join(ST_ROOT, *parts), "r", encoding="utf-8") as f:
         return f.read()
@@ -97,14 +106,15 @@ def main():
             }), "open_project")
             print("  opened:", op.get("path", PROJ_PATH), flush=True)
 
-        print("=== [2/6] Ensure PlcUnitLite 2.3.0.0 library ===", flush=True)
+        lib_version = read_version()
+        print("=== [2/6] Ensure PlcUnitLite %s library ===" % lib_version, flush=True)
         try:
             c.call("remove_library", {"name": "PlcUnitLite", "scope": "application"})
         except Exception:
             pass
         al = check_ok(c.call("add_library", {
             "name": "PlcUnitLite",
-            "version": "2.3.0.0",
+            "version": lib_version,
             "company": "Zhgong",
             "scope": "application",
         }), "add_library(PlcUnitLite)")
