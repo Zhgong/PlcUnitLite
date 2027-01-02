@@ -142,8 +142,8 @@ def main():
             "\n"
             "- **Zero External Dependencies**: Uses only system ``Standard`` (no ``CmpLog``, no ``SysFile``).\n"
             "- **Compact Footprint**: 9 POUs (~49 KB compiled) under namespace ``PlcUnit``.\n"
-            "- **Assertions & Skip**: ``BOOL``, ``INT``, ``DINT``, ``UDINT``, ``DWORD``, ``REAL``, "
-            "``LREAL`` (near / range), ``TIME`` (near), ``STRING``, and ``Skip()``.\n"
+            "- **Assertions & Skip**: ``BOOL``, ``BYTE``, ``WORD``, ``INT`` (eq / range), ``DINT`` (eq / range), ``UDINT``, ``DWORD``, ``REAL``, "
+            "``LREAL`` (near / range), ``TIME`` (near), ``STRING`` (eq / contains), and ``Skip()``.\n"
             "- **Multi-Cycle Async E2E**: ``FB_AsyncTestStep`` + ``FB_AsyncTestRunner`` sharing "
             "``ST_UnitTestSummary`` with automatic millisecond timing.\n"
             "- **Built-in WebVisu Dashboard**: ``PlcUnit.Visu_PlcUnitPanel`` with 16-suite pagination, "
@@ -257,7 +257,12 @@ def main():
             ("FB_TestAssert",      "AssertDwordEq",      "BOOL",               "02_assert", "methods"),
             ("FB_TestAssert",      "AssertUdintEq",      "BOOL",               "02_assert", "methods"),
             ("FB_TestAssert",      "AssertTimeNear",     "BOOL",               "02_assert", "methods"),
-            ("FB_TestAssert",      "AssertStringEq",     "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertStringEq",       "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertByteEq",         "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertWordEq",         "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertIntInRange",     "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertDintInRange",    "BOOL",               "02_assert", "methods"),
+            ("FB_TestAssert",      "AssertStringContains", "BOOL",               "02_assert", "methods"),
             ("FB_TestAssert",      "Skip",               None,                 "02_assert", "methods"),
             ("FB_TestAssert",      "GetResult",          "ST_TestSuiteResult", "02_assert", "methods"),
             ("FB_TestRunner",      "BeginRun",           None,                 "03_runner", "methods"),

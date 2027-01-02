@@ -32,7 +32,7 @@
 | **多周期异步 E2E** | **原生支持**（`FB_AsyncTestStep` + `FB_AsyncTestRunner`） | 需基于 `TEST_FINISHED()` 自行编排 |
 | **编写风格** | 组合式（`FB_TestAssert` + `FB_TestRunner`） | 面向对象继承（`EXTENDS FB_TestSuite`） |
 | **xUnit / JUnit XML 导出** | **支持**（PLC 内零依赖 TAP/CSV + 宿主机 CLI 支持 **MCP / OPC UA** 导出带真实耗时的 JUnit XML、**HTML**、JSON、MD、TAP、CSV） | **内置**（`SysFile`） |
-| **断言类型覆盖** | 精简核心集（`BOOL`/`INT`/`DINT`/`UDINT`/`DWORD`/`REAL`/`LREAL` 近似与范围/`TIME`/`STRING`/`Skip`） | 极广（数组、`ANY`、内存块等） |
+| **断言类型覆盖** | 精简核心集（`BOOL`/`BYTE`/`WORD`/`INT`/`DINT` 相等与范围/`UDINT`/`DWORD`/`REAL`/`LREAL` 近似与范围/`TIME`/`STRING` 相等与包含/`Skip`） | 极广（数组、`ANY`、内存块等） |
 | **库体积** | 编译后约 49 KB（9 个 POU） | 较大的多模块框架 |
 
 完整对比与选型建议见 [docs/vs-cfunit-counit.md](docs/vs-cfunit-counit.md)。

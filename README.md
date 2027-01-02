@@ -32,7 +32,7 @@
 | **Multi-cycle Async E2E** | **First-class** (`FB_AsyncTestStep` + `FB_AsyncTestRunner`) | Possible via `TEST_FINISHED()` state machines |
 | **Test Definition Style** | Composition (`FB_TestAssert` + `FB_TestRunner`) | OOP inheritance (`EXTENDS FB_TestSuite`) |
 | **xUnit / JUnit XML Export** | **Yes** (in-PLC TAP/CSV + host CLI via **MCP / OPC UA** for JUnit XML with real timings, **HTML**, JSON, MD, TAP, CSV) | **Built-in** (`SysFile`) |
-| **Array / `ANY` Assertions** | Focused core set (`BOOL`, `INT`, `DINT`, `UDINT`, `DWORD`, `REAL`, `LREAL` near/range, `TIME`, `STRING`, `Skip`) | Extensive (arrays, `ANY`, buffers) |
+| **Array / `ANY` Assertions** | Focused core set (`BOOL`, `BYTE`, `WORD`, `INT`/`DINT` eq & range, `UDINT`, `DWORD`, `REAL`, `LREAL` near/range, `TIME`, `STRING` eq/contains, `Skip`) | Extensive (arrays, `ANY`, buffers) |
 | **Library Size** | ~49 KB compiled (9 POUs) | Larger multi-module framework |
 
 See the full comparison and selection guide in [docs/vs-cfunit-counit.md](docs/vs-cfunit-counit.md).

@@ -70,19 +70,27 @@ Shared summary structure written by both `FB_TestRunner` and `FB_AsyncTestRunner
 
 Outputs: `iTotal : INT`, `iPassed : INT`, `iFailed : INT`, `iSkipped : INT`, `udiDuration_Ms : UDINT`, `xAllPassed : BOOL`, `sFirstFail : STRING(100)`.
 
+Typed equality, tolerance, range, and string assertions automatically append expected/actual diagnostics to `sFirstFail` on first failure (`[exp=..., act=...]`, `[min=..., max=..., act=...]`, or `[sub=..., act=...]`).
+
 | Method | Signature | Description |
 | :--- | :--- | :--- |
 | `Reset` | `Reset()` | Clears counters (including `iSkipped`), captures `tStart := TIME()`, resets `xAllPassed := TRUE`, `sFirstFail := 'NONE'`. |
-| `AssertTrue` | `AssertTrue(xCond : BOOL; sCaseName : STRING(80)) : BOOL` | Passes if `xCond` is `TRUE`. |
+| `AssertTrue` | `AssertTrue(xCond : BOOL; sCaseName : STRING(100)) : BOOL` | Passes if `xCond` is `TRUE`. |
 | `AssertFalse` | `AssertFalse(xCond : BOOL; sCaseName : STRING(80)) : BOOL` | Passes if `xCond` is `FALSE`. |
-| `AssertIntEq` | `AssertIntEq(iActual : INT; iExpected : INT; sCaseName : STRING(80)) : BOOL` | Passes if `iActual = iExpected`. |
-| `AssertDintEq` | `AssertDintEq(diActual : DINT; diExpected : DINT; sCaseName : STRING(80)) : BOOL` | Passes if `diActual = diExpected`. |
-| `AssertUdintEq` | `AssertUdintEq(udiActual, udiExpected : UDINT; sCaseName : STRING(80)) : BOOL` | Passes if `udiActual = udiExpected`. |
-| `AssertDwordEq` | `AssertDwordEq(dwActual, dwExpected : DWORD; sCaseName : STRING(80)) : BOOL` | Passes if `dwActual = dwExpected`. |
-| `AssertRealNear` | `AssertRealNear(rActual, rExpected, rTol : REAL; sCaseName : STRING(80)) : BOOL` | Passes if `ABS(rActual - rExpected) <= rTol`. |
-| `AssertLrealNear` | `AssertLrealNear(rActual, rExpected, rTol : LREAL; sCaseName : STRING(80)) : BOOL` | Passes if `ABS(rActual - rExpected) <= rTol`. |
+| `AssertByteEq` | `AssertByteEq(bExpected, bActual : BYTE; sCaseName : STRING(80)) : BOOL` | Passes if `bExpected = bActual`. |
+| `AssertWordEq` | `AssertWordEq(wExpected, wActual : WORD; sCaseName : STRING(80)) : BOOL` | Passes if `wExpected = wActual`. |
+| `AssertIntEq` | `AssertIntEq(iExpected, iActual : INT; sCaseName : STRING(80)) : BOOL` | Passes if `iExpected = iActual`. |
+| `AssertIntInRange` | `AssertIntInRange(iActual, iMin, iMax : INT; sCaseName : STRING(80)) : BOOL` | Passes if `iMin <= iActual <= iMax`. |
+| `AssertDintEq` | `AssertDintEq(diExpected, diActual : DINT; sCaseName : STRING(80)) : BOOL` | Passes if `diExpected = diActual`. |
+| `AssertDintInRange` | `AssertDintInRange(diActual, diMin, diMax : DINT; sCaseName : STRING(80)) : BOOL` | Passes if `diMin <= diActual <= diMax`. |
+| `AssertUdintEq` | `AssertUdintEq(udiExpected, udiActual : UDINT; sCaseName : STRING(80)) : BOOL` | Passes if `udiExpected = udiActual`. |
+| `AssertDwordEq` | `AssertDwordEq(dwExpected, dwActual : DWORD; sCaseName : STRING(80)) : BOOL` | Passes if `dwExpected = dwActual`. |
+| `AssertRealNear` | `AssertRealNear(rExpected, rActual, rTol : REAL; sCaseName : STRING(80)) : BOOL` | Passes if `ABS(rActual - rExpected) <= rTol`. |
+| `AssertLrealNear` | `AssertLrealNear(rExpected, rActual, rTol : LREAL; sCaseName : STRING(80)) : BOOL` | Passes if `ABS(rActual - rExpected) <= rTol`. |
 | `AssertLrealInRange` | `AssertLrealInRange(rActual, rMin, rMax : LREAL; sCaseName : STRING(80)) : BOOL` | Passes if `rMin <= rActual <= rMax`. |
-| `AssertTimeNear` | `AssertTimeNear(tActual, tExpected, tTol : TIME; sCaseName : STRING(80)) : BOOL` | Unsigned-safe check: passes if `|tActual - tExpected| <= tTol`. |
+| `AssertTimeNear` | `AssertTimeNear(tExpected, tActual, tTol : TIME; sCaseName : STRING(80)) : BOOL` | Unsigned-safe check: passes if `|tActual - tExpected| <= tTol`. |
+| `AssertStringEq` | `AssertStringEq(sExpected, sActual : STRING(100); sCaseName : STRING(80)) : BOOL` | Passes if `sExpected = sActual`. |
+| `AssertStringContains` | `AssertStringContains(sActual : STRING(100); sSubstring, sCaseName : STRING(80)) : BOOL` | Passes if `sSubstring` is empty or found in `sActual` via `Standard.FIND`. |
 | `Skip` | `Skip(sCaseName : STRING(80))` | Increments `iSkipped` without incrementing `iTotal` or clearing `xAllPassed`. |
 | `GetResult` | `GetResult(sName : STRING(32)) : ST_TestSuiteResult` | Snapshots counters, `iSkipped`, and elapsed `udiDuration_Ms` into `ST_TestSuiteResult`. |
 
