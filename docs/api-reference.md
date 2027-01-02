@@ -119,6 +119,7 @@ Outputs: `eState : E_AsyncTestState`, `iStep : INT`, `udiStepElapsed_Ms : UDINT`
 | `WaitUntil` | `WaitUntil(xCond : BOOL; udiTimeout_Ms, udiDt_Ms : UDINT; sCaseName : STRING(80)) : BOOL` | Advances `iStep` on `xCond = TRUE`; otherwise accumulates `udiDt_Ms` until `TIMEOUT`. |
 | `Delay` | `Delay(udiDelay_Ms, udiDt_Ms : UDINT) : BOOL` | Non-blocking wait; advances `iStep` once elapsed `>= udiDelay_Ms`. |
 | `AssertNow` | `AssertNow(xCond : BOOL; sCaseName : STRING(80)) : BOOL` | Immediate assertion; sets `eState := FAILED` if `FALSE`. |
+| `AssertHold` | `AssertHold(xCond : BOOL; udiDuration_Ms, udiCycle_Ms : UDINT; sLabel : STRING(80)) : BOOL` | Fails immediately (`FAILED`) if `xCond` drops `FALSE` on any scan; advances `iStep` once `xCond` stays continuously `TRUE` for `udiDuration_Ms`. |
 | `FinishPass` | `FinishPass()` | Marks `eState := PASSED`. |
 | `Abort` | `Abort(sReason : STRING(80))` | Marks `eState := FAILED` and records `sReason` if no prior failure exists. |
 

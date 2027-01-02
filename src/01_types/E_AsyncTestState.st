@@ -8,7 +8,7 @@ TYPE E_AsyncTestState :
     RUNNING := 1,
     (* Scenario completed all assertions and called FinishPass(). *)
     PASSED  := 2,
-    (* Scenario failed an assertion or called Abort(). *)
+    (* Scenario failed an assertion, AssertHold(), or called Abort(). *)
     FAILED  := 3,
     (* Scenario exceeded the timeout supplied to WaitUntil(). *)
     TIMEOUT := 4

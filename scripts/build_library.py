@@ -273,6 +273,7 @@ def main():
             ("FB_AsyncTestStep",   "WaitUntil",       "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
             ("FB_AsyncTestStep",   "Delay",           "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
             ("FB_AsyncTestStep",   "AssertNow",       "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
+            ("FB_AsyncTestStep",   "AssertHold",      "BOOL",               "03_runner", "FB_AsyncTestStep.methods"),
             ("FB_AsyncTestStep",   "FinishPass",      None,                 "03_runner", "FB_AsyncTestStep.methods"),
             ("FB_AsyncTestStep",   "Abort",           None,                 "03_runner", "FB_AsyncTestStep.methods"),
             ("FB_AsyncTestRunner", "BeginRun",        None,                 "03_runner", "FB_AsyncTestRunner.methods"),

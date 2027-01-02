@@ -1,7 +1,7 @@
 (* Non-blocking multi-cycle step, delay, timeout, and assertion helper for IEC 61131-3 ST E2E scenarios.
 
 Calling ``Begin()`` sets ``eState := E_AsyncTestState.RUNNING`` and ``iStep := 1`` (1-indexed).
-Use ``WaitUntil()``, ``Delay()``, and ``AssertNow()`` inside a ``CASE fbStep.iStep OF`` state machine,
+Use ``WaitUntil()``, ``Delay()``, ``AssertHold()``, and ``AssertNow()`` inside a ``CASE fbStep.iStep OF`` state machine,
 and terminate with ``FinishPass()`` or ``Abort()``.
 *)
 FUNCTION_BLOCK FB_AsyncTestStep

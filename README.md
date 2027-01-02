@@ -104,7 +104,7 @@ CASE fbStep.iStep OF
         xOpenCmd := TRUE;
         fbStep.WaitUntil(fbValve.xOpened, 2000, 20, 'Valve opened');
     2:
-        fbStep.Delay(200, 20);
+        fbStep.AssertHold(fbValve.xOpened AND NOT fbValve.xFault, 200, 20, 'Valve held open');
     3:
         fbStep.AssertNow(fbValve.rPosition_Pct >= 99.9, 'Position >= 99.9%');
         IF fbStep.eState = PlcUnit.E_AsyncTestState.RUNNING THEN
